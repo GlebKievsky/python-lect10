@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Л10. Обработка ошибок: try, except, устойчивая программа</title>
+<script>
+(function(){var c='system';try{c=localStorage.getItem('py-course-theme')||'system'}catch(e){}
+var d=c==='system'?(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches):c==='dark';
+document.documentElement.setAttribute('data-theme',d?'dark':'light')})();
+</script>
+<style>
+/* ===== Дизайн-система курса: «тетрадь инженера» ===== */
+:root{
+  --paper:#F4EFE4; --paper-2:#EAE3D2; --card:#FFFCF5; --ink:#1D1B2E; --ink-2:#48455C; --ink-3:#625E74;
+  --line:#D6CDB8; --accent:#A83210; --accent-bg:#D9552B; --accent-soft:#F7DCCF; --on-accent:#FFFFFF;
+  --sea:#0A6968; --sea-soft:#CDE6E1; --sun:#E9B33C; --sun-soft:#F8E7B4; --plum:#73388A; --plum-soft:#EBDAF0;
+  --ok:#256B31; --ok-soft:#D5ECD6; --err:#A8221B; --err-soft:#FADFDB;
+  --shade:#1D1B2E; --marker:#F5D36B;
+  --code-bg:#FFFFFF; --code-line:#E2DAC8; --code-num:#77705D; --code-head:#EFE8D9;
+  --out-bg:#211F36; --out-ink:#EFEADF; --out-dim:#B4AFC6; --out-typed:#FFC95C; --out-err:#FFA79E;
+  --sb:rgba(29,27,46,.22); --sb-hover:rgba(29,27,46,.45);
+  --t-k:#0000FF; --t-c:#AF00DB; --t-s:#A31515; --t-m:#008000; --t-n:#098658; --t-f:#795E26; --t-t:#267F99; --t-v:#001080; --t-o:#000000;
+  --f-display:"Sitka Display","Sitka Heading","Constantia","Iowan Old Style","Palatino Linotype","Noto Serif",Georgia,serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Roboto","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SF Mono",Menlo,"DejaVu Sans Mono","Courier New",monospace;
+  --top:56px;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --paper:#13141F; --paper-2:#1B1D2B; --card:#1E2030; --ink:#EEE9DD; --ink-2:#C4C0D0; --ink-3:#A29EB3;
+  --line:#353850; --accent:#FF9166; --accent-bg:#E0633A; --accent-soft:#4A2A20; --on-accent:#14110F;
+  --sea:#5FD3C6; --sea-soft:#183B3A; --sun:#F2C55C; --sun-soft:#4A3D17; --plum:#D7A6EA; --plum-soft:#3A2646;
+  --ok:#7FD48A; --ok-soft:#1D3A24; --err:#FF9A90; --err-soft:#4A211E;
+  --shade:#07070C; --marker:#6B5516;
+  --code-bg:#1E1E1E; --code-line:#33364A; --code-num:#8E8E99; --code-head:#262838;
+  --out-bg:#0C0D15; --out-ink:#E9E4D8; --out-dim:#A09CB2; --out-typed:#FFC95C; --out-err:#FFA79E;
+  --sb:rgba(238,233,221,.2); --sb-hover:rgba(238,233,221,.42);
+  --t-k:#569CD6; --t-c:#C586C0; --t-s:#CE9178; --t-m:#6A9955; --t-n:#B5CEA8; --t-f:#DCDCAA; --t-t:#4EC9B0; --t-v:#9CDCFE; --t-o:#D4D4D4;
+  color-scheme:dark;
+}
+
+/* ===== Основа ===== */
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--paper);-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--top) + 18px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.68 var(--f-body);overflow-wrap:break-word}
+h1,h2,h3{font-family:var(--f-display);line-height:1.12;margin:0;font-weight:700;letter-spacing:-.01em}
+p{margin:0 0 1.05em}
+a{color:var(--accent);text-underline-offset:.18em}
+strong{font-weight:650}
+ul,ol{margin:0 0 1.1em;padding-left:1.35em}
+li{margin:.3em 0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--sea);outline-offset:3px;border-radius:4px}
+kbd{font:600 .82em/1 var(--f-mono);padding:.22em .5em;border:1.5px solid var(--ink);border-bottom-width:3px;border-radius:6px;background:var(--card);white-space:nowrap}
+code{font-family:var(--f-mono);font-size:.9em}
+code,pre,kbd,.mono,.steplist,.steplist *,.expr,.expr *,.screen,.screen *,.bug-line,.bug-msg,.out,.out *,.lg-steps,.lg-steps *,.sl-expr,.sl-expr *,input[type="text"],.lp-cond,.lp-var b,.chipset button{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+p code,li code,td code,summary code,.note code{background:var(--code-bg);border:1px solid var(--code-line);border-radius:5px;padding:.08em .34em;white-space:nowrap;color:var(--t-o)}
+.term{font-weight:650;background:linear-gradient(transparent 58%,var(--marker) 58%);padding:0 .08em}
+
+/* свои полосы прокрутки: тонкие, полупрозрачные */
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--sb);border-radius:99px;border:3.5px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:var(--sb-hover);border:3px solid transparent;background-clip:content-box}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--sb) transparent}}
+
+/* ===== Шапка и прогресс ===== */
+.progress{position:fixed;inset:0 0 auto 0;height:4px;z-index:60;background:transparent;pointer-events:none}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sun),var(--accent-bg));border-radius:0 4px 4px 0}
+.topbar{position:sticky;top:0;z-index:50;height:var(--top);display:flex;align-items:center;gap:.75rem;padding:0 clamp(.75rem,3vw,1.75rem);
+  background:var(--paper);border-bottom:1.5px solid var(--ink)}
+.brand{display:flex;align-items:center;gap:.6rem;min-width:0;margin-right:auto;font-weight:650;font-size:.92rem;text-decoration:none;color:var(--ink)}
+.brand b{flex:none;display:grid;place-items:center;width:34px;height:34px;border:1.5px solid var(--ink);border-radius:9px 9px 9px 2px;background:var(--sun);color:#1D1B2E;font:700 .95rem/1 var(--f-mono);box-shadow:2.5px 2.5px 0 var(--shade)}
+.brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{color:var(--ink-3);font-weight:500;font-size:.86em}
+.toc-btn{display:none;align-items:center;gap:.4rem;height:36px;padding:0 .7rem;border:1.5px solid var(--ink);border-radius:9px;background:var(--card);cursor:pointer;font-weight:600;font-size:.85rem}
+.toc-btn svg{width:16px;height:16px}
+.themes{display:flex;flex:none;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
+.themes button{display:flex;align-items:center;gap:.35rem;height:34px;padding:0 .6rem;border:0;background:transparent;cursor:pointer;font-size:.8rem;font-weight:600;color:var(--ink-2)}
+.themes button+button{border-left:1.5px solid var(--ink)}
+.themes button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.themes svg{width:16px;height:16px;flex:none}
+
+/* ===== Каркас ===== */
+.shell{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(1.5rem,4vw,3.5rem);max-width:1220px;margin:0 auto;padding:0 clamp(1rem,3vw,1.75rem)}
+main{min-width:0;max-width:800px;padding-bottom:4rem}
+.toc{position:sticky;top:calc(var(--top) + 1.25rem);align-self:start;max-height:calc(100vh - var(--top) - 2.5rem);overflow:auto;padding:1.1rem .4rem 1rem 0;margin-top:1.5rem}
+.toc h2{font:700 .72rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin:0 0 .8rem .2rem}
+.toc ol{list-style:none;margin:0;padding:0;border-left:1.5px solid var(--line)}
+.toc li{margin:0}
+.toc a{display:flex;gap:.6rem;align-items:baseline;padding:.42rem .5rem .42rem .8rem;margin-left:-1.5px;border-left:3px solid transparent;color:var(--ink-2);text-decoration:none;font-size:.9rem;line-height:1.3;border-radius:0 8px 8px 0}
+.toc a:hover{color:var(--ink);background:var(--paper-2)}
+.toc-n{font:600 .74rem/1 var(--f-mono);color:var(--ink-3);flex:none}
+.toc a.done .toc-n{color:var(--ok)}
+.toc a.active{color:var(--ink);font-weight:650;border-left-color:var(--accent-bg);background:var(--paper-2)}
+.toc a.active .toc-n{color:var(--accent)}
+
+/* ===== Титульный блок ===== */
+.hero{position:relative;padding:clamp(2.2rem,7vw,4.5rem) 0 clamp(1.6rem,4vw,2.6rem);margin-bottom:1rem;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;background-image:radial-gradient(var(--line) 1.3px,transparent 1.5px);background-size:22px 22px;
+  -webkit-mask-image:linear-gradient(115deg,transparent 30%,#000 100%);mask-image:linear-gradient(115deg,transparent 30%,#000 100%)}
+.hero-num{position:absolute;z-index:-1;right:-.03em;top:-.02em;font:italic 700 clamp(10.5rem,36vw,23rem)/.8 var(--f-display);letter-spacing:-.05em;color:transparent;-webkit-text-stroke:2px var(--accent-bg);user-select:none}
+.hero-num::after{content:attr(data-n);position:absolute;left:.035em;top:.035em;z-index:-1;color:var(--sun-soft);-webkit-text-stroke:0}
+.kicker{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:0 0 1.1rem;font:700 .74rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.kicker span{padding:.42rem .65rem;border:1.5px solid var(--ink);border-radius:99px;background:var(--card);color:var(--ink)}
+.kicker span:first-child{background:var(--ink);color:var(--paper)}
+.hero h1{font-size:clamp(2.5rem,8.4vw,5rem);max-width:11ch;text-wrap:balance}
+.hero h1 em{display:block;margin-top:.6rem;font:italic 400 clamp(1.15rem,3.2vw,1.7rem)/1.25 var(--f-display);letter-spacing:0;color:var(--ink-2);max-width:22ch}
+.lead{max-width:36rem;margin:1.6rem 0 0;font-size:1.12rem;line-height:1.6;padding:1rem 1.15rem;background:var(--card);border:1.5px solid var(--ink);border-radius:4px 18px 18px 18px;box-shadow:5px 5px 0 var(--accent-bg)}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:1.5rem 0 0}
+.chips li{margin:0;padding:.3rem .7rem;border:1.5px dashed var(--ink-3);border-radius:99px;font-size:.84rem;font-weight:600;background:var(--paper)}
+
+/* ===== Разделы ===== */
+.sec{padding-top:clamp(2.2rem,5vw,3.4rem)}
+.sec-head{display:flex;align-items:flex-end;gap:.9rem;margin-bottom:1.3rem;padding-bottom:.8rem;border-bottom:1.5px solid var(--ink)}
+.sec-num{flex:none;font:italic 700 clamp(3.4rem,9vw,5.2rem)/.74 var(--f-display);color:var(--accent);letter-spacing:-.04em}
+.sec-head h2{font-size:clamp(1.55rem,4.2vw,2.3rem);text-wrap:balance}
+.sec-head p{margin:.3rem 0 0;font:600 .74rem/1.2 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+h3{font-size:clamp(1.18rem,2.8vw,1.42rem);margin:2rem 0 .7rem}
+h3::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.5em;background:var(--sun);border:1.5px solid var(--ink);border-radius:3px 50% 50% 50%;transform:translateY(.03em)}
+
+/* карточки «было — стало» и план */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:1rem;margin:1.2rem 0}
+.tile{padding:1rem 1.1rem;background:var(--card);border:1.5px solid var(--ink);border-radius:16px 16px 16px 3px}
+.tile h3{margin:0 0 .5rem;font-size:1.08rem}
+.tile h3::before{display:none}
+.tile ul{margin:0;padding-left:1.1em;font-size:.95rem}
+.tile.b{background:var(--sea-soft)} .tile.c{background:var(--sun-soft)}
+.plan{list-style:none;padding:0;margin:1.2rem 0;display:grid;gap:.55rem;counter-reset:pl}
+.plan li{counter-increment:pl;display:grid;grid-template-columns:2.6rem 1fr;align-items:baseline;gap:.2rem;margin:0;padding:.6rem .9rem .6rem .4rem;background:var(--card);border:1.5px solid var(--line);border-radius:12px}
+.plan li::before{content:counter(pl);font:italic 700 1.5rem/1 var(--f-display);color:var(--accent);text-align:center}
+.plan b{font-weight:650}
+.plan span{color:var(--ink-2);font-size:.93rem}
+
+/* ===== Выноски ===== */
+.note{--c:var(--sun);--cs:var(--sun-soft);position:relative;margin:2rem 0 1.6rem;padding:1.25rem 1.15rem .95rem;background:var(--card);border:1.5px solid var(--ink);border-radius:4px 18px 18px 18px;box-shadow:5px 5px 0 var(--c)}
+.note>:last-child{margin-bottom:0}
+.note .tag{position:absolute;top:-.82rem;left:.9rem;padding:.36rem .7rem;background:var(--cs);border:1.5px solid var(--ink);border-radius:99px;font:700 .7rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.note.warn{--c:var(--accent-bg);--cs:var(--accent-soft)}
+.note.term-box{--c:var(--sea);--cs:var(--sea-soft)}
+.note.kr{--c:var(--plum);--cs:var(--plum-soft)}
+.recap{margin:1.8rem 0 0;padding:1rem 1.1rem;border:1.5px dashed var(--ink-3);border-radius:14px;background:var(--paper-2)}
+.recap h3{margin:0 0 .5rem;font:700 .74rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.recap h3::before{display:none}
+.recap ul{list-style:none;margin:0;padding:0}
+.recap li{position:relative;padding-left:1.6rem;margin:.38rem 0}
+.recap li::before{content:"";position:absolute;left:.15rem;top:.48em;width:.8rem;height:.42rem;border-left:2.5px solid var(--ok);border-bottom:2.5px solid var(--ok);transform:rotate(-45deg)}
+
+/* ===== Код ===== */
+.code{margin:1.4rem 0;border:1.5px solid var(--ink);border-radius:14px 14px 14px 3px;overflow:hidden;background:var(--code-bg);box-shadow:5px 5px 0 var(--shade)}
+.code figcaption{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.38rem .5rem .38rem .9rem;background:var(--code-head);border-bottom:1.5px solid var(--ink)}
+.code-name{font:600 .78rem/1.2 var(--f-mono);color:var(--ink-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy{flex:none;height:28px;padding:0 .65rem;border:1.5px solid var(--ink);border-radius:8px;background:var(--card);cursor:pointer;font:600 .76rem/1 var(--f-body)}
+.copy:hover{background:var(--sun-soft)}
+.copy.ok{background:var(--ok-soft);border-color:var(--ok)}
+.code pre{margin:0;padding:.85rem 1rem .85rem 0;overflow-x:auto;font:400 .875rem/1.62 var(--f-mono);tab-size:4;color:var(--t-o);counter-reset:ln}
+.code pre code{font-size:inherit;display:block;width:max-content;min-width:100%}
+.code .l{display:inline-block;min-width:100%;min-height:1.62em;vertical-align:top;padding-left:3.5rem;position:relative;counter-increment:ln}
+.code .l::before{content:counter(ln);position:absolute;left:0;width:2.6rem;text-align:right;color:var(--code-num);user-select:none}
+.code.nonum .l{padding-left:1rem}
+.code.nonum .l::before{display:none}
+.t-k{color:var(--t-k)} .t-c{color:var(--t-c)} .t-s{color:var(--t-s)} .t-m{color:var(--t-m)} .t-n{color:var(--t-n)} .t-f{color:var(--t-f)} .t-t{color:var(--t-t)} .t-v{color:var(--t-v)}
+.out{background:var(--out-bg);color:var(--out-ink);border-top:1.5px solid var(--ink)}
+.out-label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.3rem 1rem;padding:.5rem 1rem 0;font:700 .66rem/1.2 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--out-dim)}
+.out-legend{letter-spacing:.02em;text-transform:none;font-weight:500;font-size:.74rem}
+.out pre{padding:.4rem 1rem .85rem;color:var(--out-ink);counter-reset:none}
+.out .typed{color:var(--out-typed);font-weight:600;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:.22em}
+.out.err{background:var(--out-bg)}
+.out.err .out-label span{color:var(--out-err)}
+.out.err pre{color:var(--out-err)}
+.out+.out{border-top:1px dashed var(--out-dim)}
+code.py{white-space:nowrap}
+
+/* ===== Таблицы ===== */
+.tbl-wrap{margin:1.3rem 0;overflow-x:auto;border:1.5px solid var(--ink);border-radius:14px 14px 14px 3px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{padding:.55rem .85rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:700 .7rem/1.2 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);background:var(--paper-2);border-bottom:1.5px solid var(--ink);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+table.wide{min-width:640px}
+td code{white-space:nowrap}
+.evals td:nth-child(2){white-space:nowrap}
+code.res{font-weight:600;background:var(--sun-soft);border-color:transparent;color:var(--ink)}
+code.res.bad{background:var(--err-soft);color:var(--err)}
+
+/* ===== Тренажёры ===== */
+.lab{margin:2rem 0;border:1.5px solid var(--ink);border-radius:18px 18px 18px 4px;background:var(--card);box-shadow:6px 6px 0 var(--sea);overflow:hidden}
+.lab-head{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;padding:.7rem 1rem;background:var(--sea-soft);border-bottom:1.5px solid var(--ink)}
+.lab-head b{padding:.3rem .6rem;border:1.5px solid var(--ink);border-radius:99px;background:var(--card);font:700 .66rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase}
+.lab-head h3{margin:0;font-size:1.12rem}
+.lab-head h3::before{display:none}
+.lab-body{padding:1rem}
+.lab-body>p:first-child{color:var(--ink-2);font-size:.95rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:38px;padding:.3rem .85rem;border:1.5px solid var(--ink);border-radius:10px;background:var(--sun);color:#1D1B2E;font-weight:650;font-size:.9rem;cursor:pointer;box-shadow:3px 3px 0 var(--shade)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shade)}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:default;box-shadow:none;transform:none}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+.field{display:flex;flex-direction:column;gap:.25rem;font-size:.84rem;font-weight:600;color:var(--ink-2);min-width:0}
+.field input[type="text"],.field input[type="number"]{width:100%;height:40px;padding:0 .7rem;border:1.5px solid var(--ink);border-radius:10px;background:var(--code-bg);color:var(--t-o);font:500 1rem/1 var(--f-mono)}
+input[type="range"]{width:100%;accent-color:var(--accent-bg);height:28px}
+.say{margin:.9rem 0 0;padding:.7rem .85rem;border-left:4px solid var(--sea);background:var(--paper-2);border-radius:0 10px 10px 0;font-size:.95rem}
+.mono{font-family:var(--f-mono)}
+
+/* ===== Проверь себя ===== */
+.quiz{counter-reset:q;margin-top:1.2rem}
+.quiz-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;margin:1rem 0}
+.quiz-score{font-weight:650}
+.q{counter-increment:q;margin:.8rem 0;border:1.5px solid var(--ink);border-radius:14px 14px 14px 3px;background:var(--card)}
+.q[open]{box-shadow:5px 5px 0 var(--plum)}
+.q summary{display:grid;grid-template-columns:2.4rem 1fr 1.6rem;gap:.5rem;align-items:start;padding:.85rem .9rem;cursor:pointer;list-style:none;font-weight:600}
+.q summary::-webkit-details-marker{display:none}
+.q summary::before{content:counter(q);font:italic 700 1.6rem/1 var(--f-display);color:var(--plum);text-align:center}
+.q summary::after{content:"+";display:grid;place-items:center;width:1.6rem;height:1.6rem;border:1.5px solid var(--ink);border-radius:50%;font:700 1rem/1 var(--f-mono);background:var(--plum-soft)}
+.q[open] summary::after{content:"–"}
+.q .a{padding:0 .9rem .9rem 3.4rem}
+.q .a>:last-child{margin-bottom:0}
+.q .mark{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+.q .mark .btn{min-height:32px;font-size:.8rem;box-shadow:2px 2px 0 var(--shade)}
+.q[data-mark="yes"]{border-color:var(--ok)} .q[data-mark="no"]{border-color:var(--err)}
+.q[data-mark="yes"] summary::before{color:var(--ok)} .q[data-mark="no"] summary::before{color:var(--err)}
+.q .mark .btn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+
+.foot{margin-top:3.5rem;padding:1.2rem 1.2rem;border:1.5px solid var(--ink);border-radius:18px 18px 18px 4px;background:var(--ink);color:var(--paper)}
+.foot h2{font-size:1.35rem;margin-bottom:.4rem}
+.foot p{margin:0;opacity:.9}
+
+/* ===== Общие части тренажёров ===== */
+.chipset{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0 0}
+.chipset button{min-height:34px;padding:.2rem .7rem;border:1.5px solid var(--ink);border-radius:99px;background:var(--paper);cursor:pointer;font:600 .86rem/1 var(--f-mono)}
+.chipset button:hover{background:var(--sun-soft)}
+.chipset button[aria-pressed="true"],.chipset button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.lab .tbl-wrap{margin:.9rem 0 0;border-radius:12px}
+.lab td.bad{color:var(--err);font-weight:600}
+.lab td .v{font:600 .95rem/1.4 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.bug-case[hidden]{display:none}
+.bug-code{display:grid;gap:.25rem;padding:.55rem;border:1.5px solid var(--ink);border-radius:12px;background:var(--code-bg);overflow-x:auto}
+.bug-line{display:flex;gap:.8rem;align-items:baseline;width:100%;min-width:max-content;padding:.38rem .65rem;border:1.5px solid transparent;border-radius:8px;background:transparent;cursor:pointer;text-align:left;font:.9rem/1.5 var(--f-mono);color:var(--t-o)}
+.bug-line code{font-size:inherit;white-space:pre}
+.bug-line:hover{border-color:var(--ink-3)}
+.bug-line.hit{border-color:var(--ok);box-shadow:inset 5px 0 0 var(--ok)}
+.bug-line.miss{border-color:var(--err);box-shadow:inset 5px 0 0 var(--err)}
+.bug-n{color:var(--code-num);user-select:none}
+.bug-msg{margin:.8rem 0 0;padding:.75rem .95rem;border-radius:10px;background:var(--out-bg);color:var(--out-err);font:.84rem/1.55 var(--f-mono);overflow-x:auto}
+.bug-msg[hidden],.bug-why[hidden]{display:none}
+.bug-why{border-left-color:var(--ok)}
+.bug-q{font-weight:650;margin:.2rem 0 .7rem}
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem}
+.sum-grid ol{margin:0;padding-left:1.3em}
+.sum-grid dl{margin:0}
+.sum-grid dt{font-weight:700;margin-top:.55rem}
+.sum-grid dt:first-child{margin-top:0}
+.sum-grid dd{margin:0;color:var(--ink-2);font-size:.95rem}
+
+.steplist{list-style:none;margin:.9rem 0 0;padding:.5rem;border:1.5px solid var(--ink);border-radius:12px;background:var(--code-bg);font:.9rem/1.5 var(--f-mono);counter-reset:n;color:var(--t-o);overflow-x:auto}
+.steplist li{counter-increment:n;display:flex;align-items:center;gap:.7rem;margin:.12rem 0;padding:.25rem .5rem .25rem 2.1rem;border:1.5px solid transparent;border-radius:8px;position:relative;min-width:max-content}
+.steplist li::before{content:counter(n);position:absolute;left:.6rem;color:var(--code-num)}
+.steplist li code{background:none;border:0;padding:0;white-space:pre;font-size:inherit}
+.steplist .flag{margin-left:auto;padding:.1rem .55rem;border:1.5px solid transparent;border-radius:99px;font:700 .72rem/1.5 var(--f-body);white-space:nowrap}
+.steplist li.yes{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.steplist li.yes .flag{color:var(--ok);border-color:var(--ok)}
+.steplist li.no .flag{color:var(--err);border-color:var(--err)}
+.steplist li.skip .flag{color:var(--ink-3);border-color:var(--line)}
+.steplist li.run{border-color:var(--accent-bg);box-shadow:inset 4px 0 0 var(--accent-bg)}
+.steplist li.run .flag{color:var(--accent);border-color:var(--accent-bg)}
+.nm-empty{color:var(--ink-2);font-size:.92rem;align-self:center}
+.screen{margin:.9rem 0 0;padding:.6rem .9rem;border-radius:10px;background:var(--out-bg);color:var(--out-ink);font:.9rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.screen small{display:block;font:700 .66rem/1.4 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--out-dim)}
+.bug-msg.plain{color:var(--out-ink)}
+
+.steplist .flag:empty{display:none}
+
+code.wrap{white-space:normal!important;overflow-wrap:anywhere}
+
+/* ===== Адаптив ===== */
+@media (max-width:1023px){
+  .shell{display:block}
+  main{max-width:780px;margin:0 auto}
+  .toc-btn{display:inline-flex}
+  .toc{position:fixed;z-index:45;top:var(--top);left:0;right:0;margin:0;max-height:calc(100vh - var(--top) - 3rem);padding:1rem;background:var(--paper);border-bottom:1.5px solid var(--ink);box-shadow:0 14px 30px rgba(0,0,0,.25);display:none}
+  .toc.open{display:block}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .themes button span{display:none}
+  .themes button{padding:0 .58rem}
+  .brand small{display:none}
+  .toc-btn span{display:none}
+  .code,.lab,.note,.lead{box-shadow:3px 3px 0 var(--shade)}
+  .note{box-shadow:3px 3px 0 var(--c)} .lab{box-shadow:3px 3px 0 var(--sea)} .lead{box-shadow:3px 3px 0 var(--accent-bg)}
+  .code pre{font-size:.8rem}
+  .code .l{padding-left:2.7rem}
+  .code .l::before{width:2rem}
+  .q .a{padding-left:.9rem}
+  th,td{padding:.5rem .65rem}
+}
+@media print{
+  .topbar,.progress,.toc,.copy,.lab,.quiz-bar,.mark{display:none!important}
+  .shell{display:block}
+  .q .a{display:block}
+  body{font-size:11pt}
+}
+
+
+/* ===== Только для этой лекции ===== */
+.expr{margin:.9rem 0 0;padding:.6rem .9rem;border:1.5px solid var(--ink);border-radius:12px;background:var(--code-bg);font:600 .92rem/1.6 var(--f-mono);color:var(--t-o);overflow-x:auto;white-space:pre}
+.expr .res{color:var(--t-n)} .expr .bad{color:var(--err)} .expr .hit{background:var(--sun-soft);color:var(--ink);border-radius:4px}
+.op-buttons{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.op-buttons button{min-height:36px;padding:.2rem .7rem;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;font:600 .85rem/1 var(--f-mono);box-shadow:2px 2px 0 var(--shade)}
+.op-buttons button:hover{background:var(--sun-soft)}
+.op-buttons button:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--shade)}
+.op-buttons button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.op-buttons button.ok{background:var(--sun-soft);border-color:var(--accent-bg)}
+.op-buttons button.no{border-style:dashed;border-color:var(--err);color:var(--err)}
+.pick{margin:.9rem 0 0;font-weight:650;font-size:.92rem}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.8rem;margin-top:.9rem;align-items:start}
+.two .expr{margin:0}
+.st-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1rem;align-items:start;margin-top:.9rem}
+.st-grid .steplist{margin:0}
+.frame{margin:0 0 .7rem;padding:.6rem .7rem .7rem;border:1.5px solid var(--ink);border-radius:12px;background:var(--card)}
+.frame>small{display:block;margin-bottom:.45rem;font:700 .68rem/1.4 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.lp-vars{display:flex;flex-wrap:wrap;gap:.5rem}
+.lp-var{min-width:4.4rem;max-width:100%;padding:.4rem .55rem;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);text-align:center;box-shadow:2px 2px 0 var(--shade)}
+.lp-var small{display:block;font:700 .78rem/1.2 var(--f-mono);color:var(--sea)}
+.lp-var b{display:block;font:700 .95rem/1.35 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.lp-var.new{background:var(--accent-soft);border-color:var(--accent-bg)}
+.nm-empty{font-size:.88rem;color:var(--ink-2)}
+.exc-list{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.exc-list li{display:flex;align-items:center;gap:.5rem;padding:.3rem .45rem;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);font:600 .86rem/1.3 var(--f-mono)}
+.exc-list li.off{border-style:dashed;background:var(--paper-2);color:var(--ink-2)}
+.exc-list li.hit{background:var(--sun-soft);border-color:var(--accent-bg);box-shadow:inset 4px 0 0 var(--accent-bg)}
+.exc-list label{display:flex;align-items:center;gap:.45rem;cursor:pointer;flex:1;min-width:0}
+.exc-list input{width:1.05rem;height:1.05rem;accent-color:var(--accent-bg)}
+.exc-list button{min-width:34px;min-height:30px;border:1.5px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer;font:700 .9rem/1 var(--f-body)}
+.exc-list button[disabled]{opacity:.45;cursor:default}
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree{margin-top:.8rem;padding:.7rem .9rem;border:1.5px solid var(--ink);border-radius:12px;background:var(--card)}
+.tree ul{margin-left:.9rem;padding-left:1rem;border-left:2px solid var(--line)}
+.tree li{margin:.3rem 0}
+.tree code{font-weight:700}
+.tree small{color:var(--ink-2);font-size:.85rem}
+@media (max-width:700px){ .two,.st-grid{grid-template-columns:minmax(0,1fr)} }
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><i></i></div>
+
+<header class="topbar">
+  <button class="toc-btn" type="button" aria-expanded="false" aria-controls="toc" aria-label="Оглавление">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h8"/></svg>
+    <span>Оглавление</span>
+  </button>
+  <a class="brand" href="#top"><b>Py</b><span>Л10 · Обработка ошибок <small>· Модуль 2</small></span></a>
+  <div class="themes" role="group" aria-label="Тема оформления">
+    <button type="button" data-set="light" aria-pressed="false" title="Светлая тема" aria-label="Светлая тема">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.2 1.2M11.8 11.8 13 13M13 3l-1.2 1.2M4.2 11.8 3 13"/></svg><span>Светлая</span></button>
+    <button type="button" data-set="dark" aria-pressed="false" title="Тёмная тема" aria-label="Тёмная тема">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.6A6 6 0 0 1 6.4 2.5a6 6 0 1 0 7.1 7.1Z"/></svg><span>Тёмная</span></button>
+    <button type="button" data-set="system" aria-pressed="false" title="Как в системе" aria-label="Тема как в системе">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.5"/><path d="M5.5 14h5M8 11v3"/></svg><span>Системная</span></button>
+  </div>
+</header>
+
+<div class="shell" id="top">
+<nav class="toc" id="toc" aria-label="Оглавление">
+  <h2>Оглавление</h2>
+  <ol>
+<li><a href="#start"><span class="toc-n">01</span><span>Старт: что умеем и план</span></a></li>
+<li><a href="#kinds"><span class="toc-n">02</span><span>Три вида ошибок</span></a></li>
+<li><a href="#try"><span class="toc-n">03</span><span>try и except</span></a></li>
+<li><a href="#input"><span class="toc-n">04</span><span>Функции ввода</span></a></li>
+<li><a href="#many"><span class="toc-n">05</span><span>Разные ошибки</span></a></li>
+<li><a href="#robust"><span class="toc-n">06</span><span>Устойчивое сохранение</span></a></li>
+<li><a href="#where"><span class="toc-n">07</span><span>Где нужен try</span></a></li>
+<li><a href="#club"><span class="toc-n">08</span><span>Практикум: фитнес-клуб</span></a></li>
+<li><a href="#summary"><span class="toc-n">09</span><span>Итоги лекции</span></a></li>
+<li><a href="#quiz"><span class="toc-n">10</span><span>Проверь себя</span></a></li>
+  </ol>
+</nav>
+
+<main>
+<section class="hero">
+  <div class="hero-num" data-n="10" aria-hidden="true">10</div>
+  <p class="kicker"><span>Модуль 2 · Функции, модули, файлы, ошибки</span><span>Лекция 5 из 5 в модуле</span></p>
+  <h1>Обработка ошибок <em>страховочная сетка для программы</em></h1>
+  <p class="lead">Акробат под куполом цирка может сорваться. Поэтому внизу натянута сетка: он падает в неё, встаёт и продолжает номер. Наши программы пока работают без сетки. Стоит ввести «хорошо» вместо оценки или испортить файл с данными, и программа падает с красным текстом. Сегодня натянем сетку: научимся ловить ошибки, объяснять пользователю, что не так, и работать дальше.</p>
+  <ul class="chips"><li>около 60 минут</li><li>7 разделов</li><li>4 тренажёра</li><li>8 вопросов в конце</li></ul>
+</section>
+
+<!-- ============ СТАРТ ============ -->
+<section class="sec" id="start" data-toc="Старт: что умеем и план">
+  <header class="sec-head"><span class="sec-num">0</span><div><h2>С чего начинаем</h2><p>Что уже умеем и куда идём</p></div></header>
+  <p>Лектор объявил: на третьей контрольной будут не только функции, но и модули, сохранение данных и обработка ошибок — «программа, устойчивая к ошибкам, с сохранением данных». Модули и сохранение мы разобрали на прошлой лекции. Сегодня — последняя часть: программа, которую нельзя уронить ни вводом, ни файлом.</p>
+  <div class="cols">
+    <div class="tile b"><h3>Что уже умеем</h3><ul><li>писать программу из функций без глобальных переменных;</li><li>возвращать <code>None</code> или <code>False</code>, если данные неверные;</li><li>загружать данные при старте и сохранять после каждого изменения;</li><li>видеть, как программа падает от слова вместо числа.</li></ul></div>
+    <div class="tile c"><h3>Что будем уметь через час</h3><ul><li>различать три вида ошибок и читать сообщение об ошибке;</li><li>ловить ошибки через <code>try</code> и <code>except</code>;</li><li>писать функции ввода, которые спрашивают, пока не ответят правильно;</li><li>ловить разные ошибки по-разному и в правильном порядке;</li><li>делать загрузку и сохранение устойчивыми к удалённому, испорченному и перенесённому файлу.</li></ul></div>
+  </div>
+  <h3>План занятия</h3>
+  <ol class="plan">
+    <li><div><b>Три вида ошибок.</b> <span>И как читать сообщение об ошибке.</span></div></li>
+    <li><div><b>try и except.</b> <span>Поймать ошибку и работать дальше.</span></div></li>
+    <li><div><b>Функции ввода.</b> <span>Спрашивать, пока не ответят правильно.</span></div></li>
+    <li><div><b>Разные ошибки.</b> <span>Несколько except и их порядок.</span></div></li>
+    <li><div><b>Устойчивое сохранение.</b> <span>Файл удалили, испортили, перенесли.</span></div></li>
+    <li><div><b>Где нужен try.</b> <span>И где он только мешает.</span></div></li>
+    <li><div><b>Практикум.</b> <span>Фитнес-клуб, который нельзя уронить.</span></div></li>
+  </ol>
+  <div class="note kr"><span class="tag">На КР</span>
+    <p>Задание лектора на слайде 76: сделать программу «Управление мероприятиями» из PL2 устойчивой к неверному вводу и к внешним изменениям файла с данными — его удалили, испортили или перенесли. Сохранение (слайд 72, прошлая лекция) и функции на этой программе уже были, так что вместе это и есть PL3: третье упражнение подряд лектор даёт на программе из PL2.</p>
+  </div>
+</section>
+
+<!-- ============ 1 ============ -->
+<section class="sec" id="kinds" data-toc="Три вида ошибок">
+  <header class="sec-head"><span class="sec-num">1</span><div><h2>Три вида ошибок</h2><p>И как читать сообщение об ошибке</p></div></header>
+  <p>Лектор на слайде 73 делит ошибки на три вида. Они по-разному проявляются и по-разному исправляются.</p>
+  <p><span class="term">Синтаксическая ошибка</span> — программа написана не по правилам Python. Такую программу Python даже не начинает выполнять: сразу показывает строку и место ошибки. По словам лектора, это лучший вид ошибок: их видно сразу.</p>
+  <figure class="code"><figcaption><span class="code-name">syntax.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-f">print</span>(<span class="t-s">"Привет"</span></span></code></pre><div class="out err"><div class="out-label"><span>Ошибка</span></div><pre class="scroll" tabindex="0">  File "syntax.py", line 1
+    print("Привет"
+         ^
+SyntaxError: '(' was never closed</pre></div></figure>
+  <p><span class="term">Смысловая ошибка</span> — программа работает и ничего не сообщает, но считает не то. Её находят только проверкой: запускают на данных, для которых ответ известен заранее. Этому посвящён следующий блок курса — спецификация и тесты.</p>
+  <figure class="code"><figcaption><span class="code-name">semantic.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-v">grades</span> = [<span class="t-n">1.7</span>, <span class="t-n">2.3</span>, <span class="t-n">1.0</span>]</span>
+<span class="l"><span class="t-v">average</span> = <span class="t-f">sum</span>(<span class="t-v">grades</span>) / <span class="t-n">2</span>       <span class="t-m"># оценок три, а делим на два</span></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"Средний балл: </span><span class="t-k">{</span><span class="t-v">average</span><span class="t-k">:.2f}</span><span class="t-s">"</span>)</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">Средний балл: 2.50</pre></div></figure>
+  <p><span class="term">Ошибка времени выполнения</span> — программа написана верно, но во время работы что-то пошло не так: пользователь ввёл не то, файла нет, делим на ноль. Пример со слайда 74:</p>
+  <figure class="code"><figcaption><span class="code-name">runtime.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-v">x</span> = <span class="t-t">int</span>(<span class="t-f">input</span>(<span class="t-s">"Введите число: "</span>))</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span><span class="out-legend"><span class="typed">так</span> выделен ввод с клавиатуры</span></div><pre class="scroll" tabindex="0">Введите число: <span class="typed">xy</span></pre></div><div class="out err"><div class="out-label"><span>Ошибка</span></div><pre class="scroll" tabindex="0">Traceback (most recent call last):
+  File "runtime.py", line 1, in &lt;module&gt;
+    x = int(input("Введите число: "))
+ValueError: invalid literal for int() with base 10: 'xy'</pre></div></figure>
+  <p>Именно ошибки времени выполнения мы сегодня учимся ловить. От синтаксических защищает внимательность, от смысловых — проверка, а эти зависят от внешнего мира, и программа должна быть к ним готова.</p>
+  <h3>Как читать сообщение об ошибке</h3>
+  <p>Сообщение об ошибке называют <span class="term">traceback</span>. Читают его снизу вверх.</p>
+  <figure class="code"><figcaption><span class="code-name">report.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-m"># average: list -&gt; float</span></span>
+<span class="l"><span class="t-m"># Средний балл по списку оценок.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">average</span>(<span class="t-v">grades</span>):</span>
+<span class="l">    <span class="t-c">return</span> <span class="t-f">sum</span>(<span class="t-v">grades</span>) / <span class="t-f">len</span>(<span class="t-v">grades</span>)</span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">main</span>():</span>
+<span class="l">    <span class="t-v">grades</span> = []</span>
+<span class="l">    <span class="t-f">print</span>(<span class="t-s">"Средний балл:"</span>, <span class="t-f">average</span>(<span class="t-v">grades</span>))</span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">main</span>()</span></code></pre><div class="out err"><div class="out-label"><span>Ошибка</span></div><pre class="scroll" tabindex="0">Traceback (most recent call last):
+  File "report.py", line 12, in &lt;module&gt;
+    main()
+  File "report.py", line 9, in main
+    print("Средний балл:", average(grades))
+  File "report.py", line 4, in average
+    return sum(grades) / len(grades)
+ZeroDivisionError: division by zero</pre></div></figure>
+  <ul>
+    <li><strong>Последняя строка</strong> — тип ошибки и пояснение: <code>ZeroDivisionError: division by zero</code>, деление на ноль.</li>
+    <li><strong>Строка над ней</strong> — где именно случилась ошибка: строка 4, внутри функции <code>average</code>.</li>
+    <li><strong>Выше</strong> — кто вызвал эту функцию: <code>main</code> в строке 9, а её — строка 12. Так видно всю цепочку вызовов.</li>
+  </ul>
+  <p>Тип ошибки — первое, что нужно прочитать. Он подсказывает причину и пригодится, когда будем ловить ошибку. Вот семь типов, которые встречаются чаще всего.</p>
+  <div class="tbl-wrap scroll" tabindex="0"><table>
+    <thead><tr><th>Тип</th><th>Когда бывает</th><th>Пример</th></tr></thead>
+    <tbody>
+      <tr><td><code>ValueError</code></td><td>Значение не подходит: строку нельзя превратить в число.</td><td><code class="py"><span class="t-t">int</span>(<span class="t-s">"12,5"</span>)</code></td></tr>
+      <tr><td><code>TypeError</code></td><td>Действие не подходит для такого типа данных.</td><td><code class="py"><span class="t-s">"Возраст: "</span> + <span class="t-n">18</span></code></td></tr>
+      <tr><td><code>ZeroDivisionError</code></td><td>Деление на ноль.</td><td><code class="py"><span class="t-n">120</span> / <span class="t-n">0</span></code></td></tr>
+      <tr><td><code>KeyError</code></td><td>В словаре нет такого ключа.</td><td><code class="py"><span class="t-v">prices</span>[<span class="t-s">"кофе"</span>]</code></td></tr>
+      <tr><td><code>IndexError</code></td><td>В списке нет элемента с таким номером.</td><td><code class="py"><span class="t-v">items</span>[<span class="t-n">3</span>]</code> при трёх элементах</td></tr>
+      <tr><td><code>NameError</code></td><td>Такого имени нет: опечатка или переменная ещё не создана.</td><td><code class="py"><span class="t-f">print</span>(<span class="t-v">totl</span>)</code></td></tr>
+      <tr><td><code>FileNotFoundError</code></td><td>Файла с таким именем нет.</td><td><code class="py"><span class="t-f">open</span>(<span class="t-s">"nope.txt"</span>)</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="lab" id="w-types">
+    <div class="lab-head"><b>Тренажёр 1</b><h3>Какая это ошибка?</h3></div>
+    <div class="lab-body">
+      <p>Прочитай код и выбери тип ошибки, которую покажет Python. После верного ответа появится настоящее сообщение.</p>
+      <div class="expr" id="ty-code" aria-live="polite"></div>
+      <div class="op-buttons" id="ty-types" role="group" aria-label="Тип ошибки"></div>
+      <div class="screen" id="ty-screen" hidden><small>Что покажет Python</small><span id="ty-msg"></span></div>
+      <p class="say" id="ty-say" aria-live="polite"></p>
+      <div class="row" style="margin-top:.9rem">
+        <button class="btn ghost" type="button" id="ty-prev">← Назад</button>
+        <button class="btn" type="button" id="ty-next">Дальше →</button>
+        <span class="count" id="ty-count"></span>
+      </div>
+    </div>
+  </div>
+  <div class="recap"><h3>Итог раздела</h3><ul>
+    <li>Синтаксическую ошибку Python показывает до запуска, смысловую находят проверкой, ошибка времени выполнения случается во время работы.</li>
+    <li>Traceback читают снизу вверх: тип ошибки, строка, где она случилась, цепочка вызовов.</li>
+    <li>Тип ошибки — ключ к причине: <code>ValueError</code>, <code>ZeroDivisionError</code>, <code>KeyError</code> и другие.</li>
+  </ul></div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="sec" id="try" data-toc="try и except">
+  <header class="sec-head"><span class="sec-num">2</span><div><h2>try и except</h2><p>Поймать ошибку и работать дальше</p></div></header>
+  <p>Ошибку времени выполнения можно поймать. Опасные строки ставят в блок <code>try</code> («попробуй»), а под ним в блоке <code>except</code> («кроме») пишут, что делать, если случится ошибка указанного типа.</p>
+  <figure class="code"><figcaption><span class="code-name">next_year.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-v">text</span> = <span class="t-f">input</span>(<span class="t-s">"Возраст: "</span>)</span>
+<span class="l"><span class="t-c">try</span>:</span>
+<span class="l">    <span class="t-v">age</span> = <span class="t-t">int</span>(<span class="t-v">text</span>)</span>
+<span class="l">    <span class="t-f">print</span>(<span class="t-s">"Через год тебе будет"</span>, <span class="t-v">age</span> + <span class="t-n">1</span>)</span>
+<span class="l"><span class="t-c">except</span> <span class="t-t">ValueError</span>:</span>
+<span class="l">    <span class="t-f">print</span>(<span class="t-s">"Это не целое число:"</span>, <span class="t-v">text</span>)</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-s">"Программа работает дальше"</span>)</span></code></pre><div class="out"><div class="out-label"><span>Запуск 1</span><span class="out-legend"><span class="typed">так</span> выделен ввод с клавиатуры</span></div><pre class="scroll" tabindex="0">Возраст: <span class="typed">17</span>
+Через год тебе будет 18
+Программа работает дальше</pre></div><div class="out"><div class="out-label"><span>Запуск 2</span></div><pre class="scroll" tabindex="0">Возраст: <span class="typed">семнадцать</span>
+Это не целое число: семнадцать
+Программа работает дальше</pre></div></figure>
+  <p>Как это работает:</p>
+  <ul>
+    <li><strong>Ошибки нет</strong> (запуск 1): блок <code>try</code> выполняется целиком, блок <code>except</code> пропускается.</li>
+    <li><strong>Ошибка есть</strong> (запуск 2): на строке <code>int(text)</code> случилась <code>ValueError</code>. Остаток блока <code>try</code> пропускается — <code>print</code> про следующий год не выполнился. Python переходит в <code>except ValueError</code>, выполняет его и идёт дальше.</li>
+    <li>В обоих случаях программа не упала и дошла до последней строки.</li>
+  </ul>
+  <p>Поймать ошибку мало: обычно нужно спросить ещё раз. На слайде 74 лектор делает это циклом с флагом <code>valid</code>.</p>
+  <figure class="code"><figcaption><span class="code-name">slide74.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-v">valid</span> = <span class="t-k">False</span></span>
+<span class="l"><span class="t-c">while</span> <span class="t-k">not</span> <span class="t-v">valid</span>:</span>
+<span class="l">    <span class="t-c">try</span>:</span>
+<span class="l">        <span class="t-v">x</span> = <span class="t-t">int</span>(<span class="t-f">input</span>(<span class="t-s">"Введите число: "</span>))</span>
+<span class="l">        <span class="t-v">valid</span> = <span class="t-k">True</span></span>
+<span class="l">    <span class="t-c">except</span> <span class="t-t">ValueError</span>:</span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-s">"Нужно целое число"</span>)</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-s">"Получено число"</span>, <span class="t-v">x</span>)</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span><span class="out-legend"><span class="typed">так</span> выделен ввод с клавиатуры</span></div><pre class="scroll" tabindex="0">Введите число: <span class="typed">xy</span>
+Нужно целое число
+Введите число: <span class="typed">2.5</span>
+Нужно целое число
+Введите число: <span class="typed">17</span>
+Получено число 17</pre></div></figure>
+  <p>Строка <code>valid = True</code> стоит в блоке <code>try</code> после ввода. Она выполнится, только если <code>int</code> не выдал ошибку. Пока ввод неверный, флаг остаётся <code>False</code>, и цикл спрашивает снова.</p>
+  <p>Тот же цикл удобно спрятать в функцию. Тогда флаг не нужен: <code>return</code> внутри <code>try</code> сразу выходит и из цикла, и из функции.</p>
+  <figure class="code"><figcaption><span class="code-name">read_int.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-m"># read_int: str -&gt; int</span></span>
+<span class="l"><span class="t-m"># Спрашивает целое число, пока не введут правильно.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">read_int</span>(<span class="t-v">prompt</span>):</span>
+<span class="l">    <span class="t-c">while</span> <span class="t-k">True</span>:</span>
+<span class="l">        <span class="t-c">try</span>:</span>
+<span class="l">            <span class="t-c">return</span> <span class="t-t">int</span>(<span class="t-f">input</span>(<span class="t-v">prompt</span>))</span>
+<span class="l">        <span class="t-c">except</span> <span class="t-t">ValueError</span>:</span>
+<span class="l">            <span class="t-f">print</span>(<span class="t-s">"Нужно целое число"</span>)</span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-v">age</span> = <span class="t-f">read_int</span>(<span class="t-s">"Возраст: "</span>)</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-s">"Через год:"</span>, <span class="t-v">age</span> + <span class="t-n">1</span>)</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span><span class="out-legend"><span class="typed">так</span> выделен ввод с клавиатуры</span></div><pre class="scroll" tabindex="0">Возраст: <span class="typed">двадцать</span>
+Нужно целое число
+Возраст: <span class="typed">20</span>
+Через год: 21</pre></div></figure>
+
+  <div class="lab" id="w-flow">
+    <div class="lab-head"><b>Тренажёр 2</b><h3>Куда пойдёт выполнение</h3></div>
+    <div class="lab-body">
+      <p>Выбери программу и впиши ответы пользователя через черту <code>|</code>. Нажимай «Шаг» и смотри, какие строки выполняются, когда ввод верный, а какие — когда случилась ошибка.</p>
+      <div class="chipset" id="fl-progs" role="group" aria-label="Программа">
+        <button type="button" aria-pressed="true">как на слайде 74</button>
+        <button type="button" aria-pressed="false">функция read_int</button>
+      </div>
+      <label class="field" style="margin-top:.7rem">Ответы пользователя по порядку<input type="text" id="fl-answers" value="abc | 2.5 | 17" autocomplete="off" spellcheck="false" maxlength="60"></label>
+      <div class="st-grid">
+        <div>
+          <ol class="steplist" data-prog="0" aria-label="Программа">
+            <li><code class="py"><span class="t-v">valid</span> = <span class="t-k">False</span></code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-c">while</span> <span class="t-k">not</span> <span class="t-v">valid</span>:</code><span class="flag"></span></li>
+            <li><code class="py">    <span class="t-c">try</span>:</code><span class="flag"></span></li>
+            <li><code class="py">        <span class="t-v">x</span> = <span class="t-t">int</span>(<span class="t-f">input</span>(<span class="t-s">"Число: "</span>))</code><span class="flag"></span></li>
+            <li><code class="py">        <span class="t-v">valid</span> = <span class="t-k">True</span></code><span class="flag"></span></li>
+            <li><code class="py">    <span class="t-c">except</span> <span class="t-t">ValueError</span>:</code><span class="flag"></span></li>
+            <li><code class="py">        <span class="t-f">print</span>(<span class="t-s">"Нужно число"</span>)</code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-f">print</span>(<span class="t-s">"Готово:"</span>, <span class="t-v">x</span>)</code><span class="flag"></span></li>
+          </ol>
+          <ol class="steplist" data-prog="1" aria-label="Программа" hidden>
+            <li><code class="py"><span class="t-k">def</span> <span class="t-f">read_int</span>(<span class="t-v">prompt</span>):</code><span class="flag"></span></li>
+            <li><code class="py">    <span class="t-c">while</span> <span class="t-k">True</span>:</code><span class="flag"></span></li>
+            <li><code class="py">        <span class="t-c">try</span>:</code><span class="flag"></span></li>
+            <li><code class="py">            <span class="t-c">return</span> <span class="t-t">int</span>(<span class="t-f">input</span>(<span class="t-v">prompt</span>))</code><span class="flag"></span></li>
+            <li><code class="py">        <span class="t-c">except</span> <span class="t-t">ValueError</span>:</code><span class="flag"></span></li>
+            <li><code class="py">            <span class="t-f">print</span>(<span class="t-s">"Нужно целое число"</span>)</code><span class="flag"></span></li>
+            <li><code class="py"> </code><span class="flag"></span></li>
+            <li><code class="py"> </code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-v">age</span> = <span class="t-f">read_int</span>(<span class="t-s">"Возраст: "</span>)</code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-f">print</span>(<span class="t-s">"Через год:"</span>, <span class="t-v">age</span> + <span class="t-n">1</span>)</code><span class="flag"></span></li>
+          </ol>
+        </div>
+        <div aria-live="polite">
+          <div class="frame"><small>Переменные</small><div class="lp-vars" id="fl-vars"></div></div>
+          <div class="screen"><small>Что на экране</small><span id="fl-screen"></span></div>
+        </div>
+      </div>
+      <p class="say" id="fl-say"></p>
+      <div class="row" style="margin-top:.9rem">
+        <button class="btn ghost" type="button" id="fl-prev">← Назад</button>
+        <button class="btn" type="button" id="fl-next">Шаг →</button>
+        <button class="btn ghost" type="button" id="fl-reset">Сначала</button>
+        <span class="count" id="fl-count"></span>
+      </div>
+    </div>
+  </div>
+  <div class="recap"><h3>Итог раздела</h3><ul>
+    <li><code>try:</code> — опасные строки, <code>except Тип:</code> — что делать при ошибке этого типа.</li>
+    <li>После ошибки остаток блока <code>try</code> пропускается, выполняется <code>except</code>, программа идёт дальше.</li>
+    <li>Спросить ещё раз — цикл: с флагом, как на слайде 74, или функция с <code>return</code> внутри <code>try</code>.</li>
+  </ul></div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="sec" id="input" data-toc="Функции ввода">
+  <header class="sec-head"><span class="sec-num">3</span><div><h2>Функции ввода</h2><p>Спрашивать, пока не ответят правильно</p></div></header>
+  <p>В программе для контрольной чисел обычно спрашивают много: номер, количество, оценку, сумму. Писать цикл с <code>try</code> каждый раз — долго и легко ошибиться. Поэтому ввод с проверкой выносят в функции и вызывают их везде, где нужно число.</p>
+  <p>Часто мало проверить, что ввели число: оно должно ещё попасть в границы. Сначала <code>try</code> проверяет, что это число, потом обычный <code>if</code> — что оно в границах. Слово <code>continue</code> (лекция 3) возвращает к началу цикла.</p>
+  <figure class="code"><figcaption><span class="code-name">tips.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-m"># read_float: str float float -&gt; float</span></span>
+<span class="l"><span class="t-m"># Спрашивает число от low до high, пока не введут правильно.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">read_float</span>(<span class="t-v">prompt</span>, <span class="t-v">low</span>, <span class="t-v">high</span>):</span>
+<span class="l">    <span class="t-c">while</span> <span class="t-k">True</span>:</span>
+<span class="l">        <span class="t-c">try</span>:</span>
+<span class="l">            <span class="t-v">value</span> = <span class="t-t">float</span>(<span class="t-f">input</span>(<span class="t-v">prompt</span>))</span>
+<span class="l">        <span class="t-c">except</span> <span class="t-t">ValueError</span>:</span>
+<span class="l">            <span class="t-f">print</span>(<span class="t-s">"Нужно число, дробная часть через точку"</span>)</span>
+<span class="l">            <span class="t-c">continue</span></span>
+<span class="l">        <span class="t-c">if</span> <span class="t-v">low</span> &lt;= <span class="t-v">value</span> &lt;= <span class="t-v">high</span>:</span>
+<span class="l">            <span class="t-c">return</span> <span class="t-v">value</span></span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"Нужно число от </span><span class="t-k">{</span><span class="t-v">low</span><span class="t-k">}</span><span class="t-s"> до </span><span class="t-k">{</span><span class="t-v">high</span><span class="t-k">}</span><span class="t-s">"</span>)</span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-v">bill</span> = <span class="t-f">read_float</span>(<span class="t-s">"Счёт, евро: "</span>, <span class="t-n">0.01</span>, <span class="t-n">10000</span>)</span>
+<span class="l"><span class="t-v">tip</span> = <span class="t-f">read_float</span>(<span class="t-s">"Чаевые, %: "</span>, <span class="t-n">0</span>, <span class="t-n">30</span>)</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"К оплате: </span><span class="t-k">{</span><span class="t-v">bill</span> * (<span class="t-n">100</span> + <span class="t-v">tip</span>) / <span class="t-n">100</span><span class="t-k">:.2f}</span><span class="t-s"> евро"</span>)</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span><span class="out-legend"><span class="typed">так</span> выделен ввод с клавиатуры</span></div><pre class="scroll" tabindex="0">Счёт, евро: <span class="typed">сорок</span>
+Нужно число, дробная часть через точку
+Счёт, евро: <span class="typed">40,5</span>
+Нужно число, дробная часть через точку
+Счёт, евро: <span class="typed">40.5</span>
+Чаевые, %: <span class="typed">50</span>
+Нужно число от 0 до 30
+Чаевые, %: <span class="typed">10</span>
+К оплате: 44.55 евро</pre></div></figure>
+  <ul>
+    <li>В блоке <code>try</code> одна строка — та, где может случиться ошибка. Проверка границ стоит после блока: это не ошибка Python, а наше правило.</li>
+    <li>Функция возвращает число только через <code>return</code>, а во всех остальных случаях спрашивает снова. Поэтому ей можно доверять: после вызова в переменной точно правильное число.</li>
+  </ul>
+  <div class="note warn"><span class="tag">Ловушка</span>
+    <p>В Германии дробную часть пишут через запятую, а Python понимает только точку: <code>float("40,5")</code> — это <code>ValueError</code>. Поэтому в сообщении стоит подсказка для пользователя. И помни: <code>int("2.5")</code> — тоже <code>ValueError</code>, целое число пишут без точки.</p>
+  </div>
+  <h3>Ответ из списка допустимых</h3>
+  <p>Неверный ввод — это не только слово вместо числа. Бывает, что ответ должен быть одним из нескольких: размер, день недели, цвет. Python на таком ответе не падает, ловить нечего. Это наше правило, как границы числа, и проверяет его обычный <code>if</code> с оператором <code>in</code>.</p>
+  <figure class="code"><figcaption><span class="code-name">coffee.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-m"># read_choice: str list -&gt; str</span></span>
+<span class="l"><span class="t-m"># Спрашивает ответ из списка options, пока не введут правильно.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">read_choice</span>(<span class="t-v">prompt</span>, <span class="t-v">options</span>):</span>
+<span class="l">    <span class="t-c">while</span> <span class="t-k">True</span>:</span>
+<span class="l">        <span class="t-v">answer</span> = <span class="t-f">input</span>(<span class="t-v">prompt</span>).<span class="t-f">strip</span>().<span class="t-f">lower</span>()</span>
+<span class="l">        <span class="t-c">if</span> <span class="t-v">answer</span> <span class="t-k">in</span> <span class="t-v">options</span>:</span>
+<span class="l">            <span class="t-c">return</span> <span class="t-v">answer</span></span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-s">"Можно только:"</span>, <span class="t-s">", "</span>.<span class="t-f">join</span>(<span class="t-v">options</span>))</span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-v">size</span> = <span class="t-f">read_choice</span>(<span class="t-s">"Размер кофе: "</span>, [<span class="t-s">"маленький"</span>, <span class="t-s">"средний"</span>, <span class="t-s">"большой"</span>])</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"Готовим: </span><span class="t-k">{</span><span class="t-v">size</span><span class="t-k">}</span><span class="t-s">"</span>)</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span><span class="out-legend"><span class="typed">так</span> выделен ввод с клавиатуры</span></div><pre class="scroll" tabindex="0">Размер кофе: <span class="typed">огромный</span>
+Можно только: маленький, средний, большой
+Размер кофе: <span class="typed">  Большой</span>
+Готовим: большой</pre></div></figure>
+  <p>Если в одной строке несколько ответов через запятую, строку разбивают через <code>split</code> и проверяют каждый ответ отдельно. Заодно проверяют, сколько их.</p>
+  <figure class="code"><figcaption><span class="code-name">training.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-m"># read_days: str list int -&gt; list</span></span>
+<span class="l"><span class="t-m"># Спрашивает дни через запятую: не больше most дней, каждый из days.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">read_days</span>(<span class="t-v">prompt</span>, <span class="t-v">days</span>, <span class="t-v">most</span>):</span>
+<span class="l">    <span class="t-c">while</span> <span class="t-k">True</span>:</span>
+<span class="l">        <span class="t-v">answers</span> = []</span>
+<span class="l">        <span class="t-c">for</span> <span class="t-v">word</span> <span class="t-k">in</span> <span class="t-f">input</span>(<span class="t-v">prompt</span>).<span class="t-f">split</span>(<span class="t-s">","</span>):</span>
+<span class="l">            <span class="t-v">answers</span>.<span class="t-f">append</span>(<span class="t-v">word</span>.<span class="t-f">strip</span>().<span class="t-f">lower</span>())</span>
+<span class="l">        <span class="t-c">if</span> <span class="t-f">len</span>(<span class="t-v">answers</span>) &gt; <span class="t-v">most</span>:</span>
+<span class="l">            <span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"Не больше </span><span class="t-k">{</span><span class="t-v">most</span><span class="t-k">}</span><span class="t-s"> дней"</span>)</span>
+<span class="l">            <span class="t-c">continue</span></span>
+<span class="l">        <span class="t-v">bad</span> = <span class="t-k">None</span></span>
+<span class="l">        <span class="t-c">for</span> <span class="t-v">answer</span> <span class="t-k">in</span> <span class="t-v">answers</span>:</span>
+<span class="l">            <span class="t-c">if</span> <span class="t-v">answer</span> <span class="t-k">not</span> <span class="t-k">in</span> <span class="t-v">days</span>:</span>
+<span class="l">                <span class="t-v">bad</span> = <span class="t-v">answer</span></span>
+<span class="l">                <span class="t-c">break</span></span>
+<span class="l">        <span class="t-c">if</span> <span class="t-v">bad</span> <span class="t-k">is</span> <span class="t-k">None</span>:</span>
+<span class="l">            <span class="t-c">return</span> <span class="t-v">answers</span></span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"Нет такого дня: </span><span class="t-k">{</span><span class="t-v">bad</span><span class="t-k">}</span><span class="t-s">"</span>)</span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-v">week</span> = [<span class="t-s">"пн"</span>, <span class="t-s">"вт"</span>, <span class="t-s">"ср"</span>, <span class="t-s">"чт"</span>, <span class="t-s">"пт"</span>, <span class="t-s">"сб"</span>, <span class="t-s">"вс"</span>]</span>
+<span class="l"><span class="t-v">chosen</span> = <span class="t-f">read_days</span>(<span class="t-s">"Дни тренировок через запятую: "</span>, <span class="t-v">week</span>, <span class="t-n">3</span>)</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-s">"Тренировки:"</span>, <span class="t-s">", "</span>.<span class="t-f">join</span>(<span class="t-v">chosen</span>))</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span><span class="out-legend"><span class="typed">так</span> выделен ввод с клавиатуры</span></div><pre class="scroll" tabindex="0">Дни тренировок через запятую: <span class="typed">пн, ср, пт, вс</span>
+Не больше 3 дней
+Дни тренировок через запятую: <span class="typed">пн, среда</span>
+Нет такого дня: среда
+Дни тренировок через запятую: <span class="typed">Пн, ср , ПТ</span>
+Тренировки: пн, ср, пт</pre></div></figure>
+  <ul>
+    <li>Перед проверкой ответ чистят: <code>strip()</code> убирает пробелы по краям, <code>lower()</code> — большие буквы. Иначе « Большой» не совпадёт с «большой».</li>
+    <li>Сообщение говорит, что именно не так: сколько ответов можно или какое слово неверное. Пользователь сразу видит, что исправить.</li>
+    <li>Функция устроена так же, как <code>read_float</code>: возвращает только правильный ответ, во всех остальных случаях спрашивает снова.</li>
+  </ul>
+  <div class="recap"><h3>Итог раздела</h3><ul>
+    <li>Ввод с проверкой — в функциях: <code>read_int</code>, <code>read_float</code> и подобных.</li>
+    <li>Сначала <code>try</code> с одной опасной строкой, потом <code>if</code> для границ, иначе — сообщение и новый вопрос.</li>
+    <li>Ответ из списка проверяют без <code>try</code>: <code>if answer in options</code>, а перед этим <code>strip()</code> и <code>lower()</code>.</li>
+    <li>Функция возвращает только правильное значение.</li>
+  </ul></div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="sec" id="many" data-toc="Разные ошибки">
+  <header class="sec-head"><span class="sec-num">4</span><div><h2>Разные ошибки</h2><p>Несколько except и их порядок</p></div></header>
+  <p>В одном блоке <code>try</code> могут случиться разные ошибки, и на каждую можно ответить по-своему. Для этого пишут несколько блоков <code>except</code> подряд. Вот программа, которая делит счёт между друзьями.</p>
+  <figure class="code"><figcaption><span class="code-name">split_bill.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-c">while</span> <span class="t-k">True</span>:</span>
+<span class="l">    <span class="t-v">command</span> = <span class="t-f">input</span>(<span class="t-s">"Сумма и число друзей: "</span>).<span class="t-f">strip</span>()</span>
+<span class="l">    <span class="t-c">if</span> <span class="t-v">command</span> == <span class="t-s">""</span>:</span>
+<span class="l">        <span class="t-c">break</span></span>
+<span class="l">    <span class="t-v">parts</span> = <span class="t-v">command</span>.<span class="t-f">split</span>()</span>
+<span class="l">    <span class="t-c">try</span>:</span>
+<span class="l">        <span class="t-v">total</span> = <span class="t-t">float</span>(<span class="t-v">parts</span>[<span class="t-n">0</span>])</span>
+<span class="l">        <span class="t-v">friends</span> = <span class="t-t">int</span>(<span class="t-v">parts</span>[<span class="t-n">1</span>])</span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"Каждому: </span><span class="t-k">{</span><span class="t-v">total</span> / <span class="t-v">friends</span><span class="t-k">:.2f}</span><span class="t-s"> евро"</span>)</span>
+<span class="l">    <span class="t-c">except</span> <span class="t-t">ValueError</span>:</span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-s">"Нужны два числа"</span>)</span>
+<span class="l">    <span class="t-c">except</span> <span class="t-t">IndexError</span>:</span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-s">"Не хватает числа друзей"</span>)</span>
+<span class="l">    <span class="t-c">except</span> <span class="t-t">ZeroDivisionError</span>:</span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-s">"Друзей не может быть ноль"</span>)</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span><span class="out-legend"><span class="typed">так</span> выделен ввод с клавиатуры</span></div><pre class="scroll" tabindex="0">Сумма и число друзей: <span class="typed">120 4</span>
+Каждому: 30.00 евро
+Сумма и число друзей: <span class="typed">120</span>
+Не хватает числа друзей
+Сумма и число друзей: <span class="typed">120 ноль</span>
+Нужны два числа
+Сумма и число друзей: <span class="typed">120 0</span>
+Друзей не может быть ноль
+Сумма и число друзей: <span class="typed"></span></pre></div></figure>
+  <p>Одна и та же строка ввода может привести к трём разным ошибкам: слово вместо числа — <code>ValueError</code>, нет второго числа и <code>parts[1]</code> не существует — <code>IndexError</code>, ноль друзей — <code>ZeroDivisionError</code>. Python берёт тот блок <code>except</code>, тип которого совпал с ошибкой. Если на несколько ошибок нужен один ответ, типы перечисляют в скобках:</p>
+  <figure class="code"><figcaption><span class="code-name">one_answer.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-v">parts</span> = <span class="t-s">"120"</span>.<span class="t-f">split</span>()</span>
+<span class="l"><span class="t-c">try</span>:</span>
+<span class="l">    <span class="t-v">friends</span> = <span class="t-t">int</span>(<span class="t-v">parts</span>[<span class="t-n">1</span>])</span>
+<span class="l"><span class="t-c">except</span> (<span class="t-t">ValueError</span>, <span class="t-t">IndexError</span>):</span>
+<span class="l">    <span class="t-f">print</span>(<span class="t-s">"Нужны сумма и число друзей"</span>)</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">Нужны сумма и число друзей</pre></div></figure>
+  <h3>Семейства ошибок и порядок except</h3>
+  <p>Типы ошибок образуют семейства. Например, <code>FileNotFoundError</code> — частный случай <code>OSError</code> (ошибки работы с файлами и системой), а почти все ошибки — частные случаи <code>Exception</code>.</p>
+  <ul class="tree" aria-label="Семейства ошибок">
+    <li><code>Exception</code> <small>— почти любая ошибка</small>
+      <ul>
+        <li><code>OSError</code> <small>— файлы и система</small>
+          <ul><li><code>FileNotFoundError</code> <small>— файла нет</small></li><li><code>PermissionError</code> <small>— нет прав, файл только для чтения</small></li></ul></li>
+        <li><code>ValueError</code>, <code>TypeError</code>, <code>ZeroDivisionError</code>, <code>NameError</code></li>
+        <li><code>KeyError</code>, <code>IndexError</code> <small>— нет ключа или номера</small></li>
+        <li><code>EOFError</code>, <code>UnpicklingError</code> <small>— pickle не может прочитать файл</small></li>
+      </ul></li>
+  </ul>
+  <p><code>except OSError</code> ловит и <code>FileNotFoundError</code>, и <code>PermissionError</code>, а <code>except Exception</code> — почти всё. Python проверяет блоки <code>except</code> сверху вниз и берёт первый подходящий. Отсюда правило: <strong>сначала частные случаи, потом общие, <code>except Exception</code> — последним</strong>. Так устроен пример лектора со слайда 75. Метод <code>readline()</code> читает из файла одну строку.</p>
+  <figure class="code"><figcaption><span class="code-name">slide75.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-m"># read_number: str -&gt; None</span></span>
+<span class="l"><span class="t-m"># Читает из файла первую строку и печатает её как целое число.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">read_number</span>(<span class="t-v">filename</span>):</span>
+<span class="l">    <span class="t-c">try</span>:</span>
+<span class="l">        <span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-v">filename</span>, <span class="t-v">encoding</span>=<span class="t-s">"utf-8"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">            <span class="t-v">line</span> = <span class="t-v">f</span>.<span class="t-f">readline</span>()</span>
+<span class="l">        <span class="t-v">number</span> = <span class="t-t">int</span>(<span class="t-v">line</span>.<span class="t-f">strip</span>())</span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-v">filename</span>, <span class="t-s">"-&gt;"</span>, <span class="t-v">number</span>)</span>
+<span class="l">    <span class="t-c">except</span> <span class="t-t">OSError</span> <span class="t-c">as</span> <span class="t-v">exc</span>:</span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"Ошибка ввода-вывода: </span><span class="t-k">{</span><span class="t-v">exc</span><span class="t-k">}</span><span class="t-s">"</span>)</span>
+<span class="l">    <span class="t-c">except</span> <span class="t-t">ValueError</span>:</span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-v">filename</span>, <span class="t-s">"-&gt; в файле не целое число"</span>)</span>
+<span class="l">    <span class="t-c">except</span> <span class="t-t">Exception</span> <span class="t-c">as</span> <span class="t-v">exc</span>:</span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-s">"Неожиданная ошибка:"</span>, <span class="t-t">type</span>(<span class="t-v">exc</span>).<span class="t-v">__name__</span>, <span class="t-v">exc</span>)</span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"good.txt"</span>, <span class="t-s">"w"</span>, <span class="t-v">encoding</span>=<span class="t-s">"utf-8"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">    <span class="t-v">f</span>.<span class="t-f">write</span>(<span class="t-s">"42\n"</span>)</span>
+<span class="l"><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"bad.txt"</span>, <span class="t-s">"w"</span>, <span class="t-v">encoding</span>=<span class="t-s">"utf-8"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">    <span class="t-v">f</span>.<span class="t-f">write</span>(<span class="t-s">"сорок два\n"</span>)</span>
+<span class="l"><span class="t-f">read_number</span>(<span class="t-s">"good.txt"</span>)</span>
+<span class="l"><span class="t-f">read_number</span>(<span class="t-s">"bad.txt"</span>)</span>
+<span class="l"><span class="t-f">read_number</span>(<span class="t-s">"missing.txt"</span>)</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">good.txt -&gt; 42
+bad.txt -&gt; в файле не целое число
+Ошибка ввода-вывода: [Errno 2] No such file or directory: 'missing.txt'</pre></div></figure>
+  <ul>
+    <li><strong><code>except OSError as exc</code></strong> — ошибка попадает в переменную <code>exc</code>. Её можно напечатать: Python сам объясняет, что случилось.</li>
+    <li><strong><code>type(exc).__name__</code></strong> — название типа ошибки строкой, например <code>"UnpicklingError"</code>.</li>
+    <li><strong><code>except Exception as exc</code></strong> в конце — на всё, чего не ждали. Лектор печатает тип и текст такой ошибки, чтобы её было видно.</li>
+  </ul>
+  <div class="note warn"><span class="tag">Как пишет лектор</span>
+    <p>На слайде 75 и на паре в Spyder лектор открывает файл без <code>with</code>: <code>datei = open("integers.txt", encoding="utf-8")</code> — и не закрывает его. Для чтения так работает: файл закроется сам, когда программа кончится. С <code>with</code> он закрыт сразу после чтения, даже если потом <code>int()</code> упал. А при записи через <code>pickle.dump</code> без <code>close()</code> нельзя: данные могут не дойти до файла (лекция 9, ловушка с <code>EOFError</code>).</p>
+  </div>
+
+  <div class="lab" id="w-except">
+    <div class="lab-head"><b>Тренажёр 3</b><h3>Какой except сработает</h3></div>
+    <div class="lab-body">
+      <p>Выбери, что делает строка в блоке <code>try</code>. В списке блоков <code>except</code> включай и выключай их и поднимай кнопкой ↑. Python проверяет их сверху вниз.</p>
+      <div class="op-buttons" id="ex-actions" role="group" aria-label="Что в блоке try"></div>
+      <div class="two">
+        <div class="expr" id="ex-code" aria-live="polite"></div>
+        <ul class="exc-list" id="ex-list" aria-label="Блоки except"></ul>
+      </div>
+      <div class="screen"><small>Что на экране</small><span id="ex-screen"></span></div>
+      <p class="say" id="ex-say" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="recap"><h3>Итог раздела</h3><ul>
+    <li>Несколько <code>except</code> — разные ответы на разные ошибки; <code>except (A, B):</code> — один ответ на несколько.</li>
+    <li><code>except OSError</code> ловит всё семейство: <code>FileNotFoundError</code>, <code>PermissionError</code>.</li>
+    <li>Порядок: частные случаи выше общих, <code>except Exception as exc</code> — последним, с печатью типа ошибки.</li>
+  </ul></div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="sec" id="robust" data-toc="Устойчивое сохранение">
+  <header class="sec-head"><span class="sec-num">5</span><div><h2>Устойчивое сохранение</h2><p>Файл удалили, испортили, перенесли</p></div></header>
+  <p>Загрузка из прошлой лекции проверяет через <code>os.path.exists</code>, есть ли файл. От удалённого и перенесённого файла это спасает. А если файл на месте, но кто-то открыл его в блокноте и вписал текст?</p>
+  <figure class="code"><figcaption><span class="code-name">old_load.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-c">import</span> <span class="t-t">os</span></span>
+<span class="l"><span class="t-c">import</span> <span class="t-t">pickle</span></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># Портим файл: записываем в него обычный текст.</span></span>
+<span class="l"><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"scores.pkl"</span>, <span class="t-s">"w"</span>, <span class="t-v">encoding</span>=<span class="t-s">"utf-8"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">    <span class="t-v">f</span>.<span class="t-f">write</span>(<span class="t-s">"здесь был текст из блокнота"</span>)</span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># Загрузка, как в лекции 9.</span></span>
+<span class="l"><span class="t-c">if</span> <span class="t-t">os</span>.<span class="t-v">path</span>.<span class="t-f">exists</span>(<span class="t-s">"scores.pkl"</span>):</span>
+<span class="l">    <span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"scores.pkl"</span>, <span class="t-s">"rb"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">        <span class="t-v">scores</span> = <span class="t-t">pickle</span>.<span class="t-f">load</span>(<span class="t-v">f</span>)</span></code></pre><div class="out err"><div class="out-label"><span>Ошибка</span></div><pre class="scroll" tabindex="0">Traceback (most recent call last):
+  File "old_load.py", line 11, in &lt;module&gt;
+    scores = pickle.load(f)
+UnpicklingError: invalid load key, '\xd0'.</pre></div></figure>
+  <p>Файл есть, проверка пройдена, а <code>pickle.load</code> не может разобрать текст. Это часть задания слайда 76: сделать программу устойчивой к удалению, порче и переносу файла. Устойчивая загрузка ловит ошибки вместо проверки заранее.</p>
+  <figure class="code"><figcaption><span class="code-name">safe_load.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-c">import</span> <span class="t-t">pickle</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># load_scores: str -&gt; dict</span></span>
+<span class="l"><span class="t-m"># Рекорды из файла. Если файла нет, он не читается или в нём</span></span>
+<span class="l"><span class="t-m"># не словарь, — сообщение и пустой словарь.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">load_scores</span>(<span class="t-v">filename</span>):</span>
+<span class="l">    <span class="t-c">try</span>:</span>
+<span class="l">        <span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-v">filename</span>, <span class="t-s">"rb"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">            <span class="t-v">scores</span> = <span class="t-t">pickle</span>.<span class="t-f">load</span>(<span class="t-v">f</span>)</span>
+<span class="l">    <span class="t-c">except</span> <span class="t-t">FileNotFoundError</span>:</span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"Файла </span><span class="t-k">{</span><span class="t-v">filename</span><span class="t-k">}</span><span class="t-s"> нет, начинаем с нуля"</span>)</span>
+<span class="l">        <span class="t-c">return</span> {}</span>
+<span class="l">    <span class="t-c">except</span> <span class="t-t">Exception</span> <span class="t-c">as</span> <span class="t-v">exc</span>:</span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"Файл </span><span class="t-k">{</span><span class="t-v">filename</span><span class="t-k">}</span><span class="t-s"> не читается "</span></span>
+<span class="l">              <span class="t-k">f</span><span class="t-s">"(</span><span class="t-k">{</span><span class="t-t">type</span>(<span class="t-v">exc</span>).<span class="t-v">__name__</span><span class="t-k">}</span><span class="t-s">), начинаем с нуля"</span>)</span>
+<span class="l">        <span class="t-c">return</span> {}</span>
+<span class="l">    <span class="t-c">if</span> <span class="t-t">type</span>(<span class="t-v">scores</span>) != <span class="t-t">dict</span>:</span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"В файле </span><span class="t-k">{</span><span class="t-v">filename</span><span class="t-k">}</span><span class="t-s"> не словарь, начинаем с нуля"</span>)</span>
+<span class="l">        <span class="t-c">return</span> {}</span>
+<span class="l">    <span class="t-c">return</span> <span class="t-v">scores</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># Готовим файлы для проверки.</span></span>
+<span class="l"><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"good.pkl"</span>, <span class="t-s">"wb"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">    <span class="t-t">pickle</span>.<span class="t-f">dump</span>({<span class="t-s">"Анна"</span>: <span class="t-n">120</span>, <span class="t-s">"Борис"</span>: <span class="t-n">90</span>}, <span class="t-v">f</span>)</span>
+<span class="l"><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"text.pkl"</span>, <span class="t-s">"w"</span>, <span class="t-v">encoding</span>=<span class="t-s">"utf-8"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">    <span class="t-v">f</span>.<span class="t-f">write</span>(<span class="t-s">"здесь был текст из блокнота"</span>)</span>
+<span class="l"><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"empty.pkl"</span>, <span class="t-s">"w"</span>, <span class="t-v">encoding</span>=<span class="t-s">"utf-8"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">    <span class="t-v">f</span>.<span class="t-f">write</span>(<span class="t-s">""</span>)</span>
+<span class="l"><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"list.pkl"</span>, <span class="t-s">"wb"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">    <span class="t-t">pickle</span>.<span class="t-f">dump</span>([<span class="t-n">120</span>, <span class="t-n">90</span>], <span class="t-v">f</span>)</span>
+<span class="l"></span>
+<span class="l"><span class="t-c">for</span> <span class="t-v">name</span> <span class="t-k">in</span> [<span class="t-s">"good.pkl"</span>, <span class="t-s">"missing.pkl"</span>, <span class="t-s">"text.pkl"</span>,</span>
+<span class="l">             <span class="t-s">"empty.pkl"</span>, <span class="t-s">"list.pkl"</span>]:</span>
+<span class="l">    <span class="t-f">print</span>(<span class="t-v">name</span>, <span class="t-s">"-&gt;"</span>, <span class="t-f">load_scores</span>(<span class="t-v">name</span>))</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">good.pkl -&gt; {'Анна': 120, 'Борис': 90}
+Файла missing.pkl нет, начинаем с нуля
+missing.pkl -&gt; {}
+Файл text.pkl не читается (UnpicklingError), начинаем с нуля
+text.pkl -&gt; {}
+Файл empty.pkl не читается (EOFError), начинаем с нуля
+empty.pkl -&gt; {}
+В файле list.pkl не словарь, начинаем с нуля
+list.pkl -&gt; {}</pre></div></figure>
+  <p>Каждый случай проверен на настоящем файле:</p>
+  <ul>
+    <li><strong>Файла нет</strong> — удалили или перенесли в другую папку: <code>FileNotFoundError</code>. Это обычный первый запуск, поэтому этот случай стоит первым и получает своё сообщение.</li>
+    <li><strong>Файл испорчен</strong> — <code>pickle.load</code> выдаёт <code>UnpicklingError</code>, на пустом файле — <code>EOFError</code>, а может и другую ошибку. Их ловит <code>except Exception</code>, а название ошибки в сообщении показывает, что случилось.</li>
+    <li><strong>В файле не те данные</strong> — например, список вместо словаря. Ошибки при чтении нет, но программа упала бы позже. Это ловит проверка <code>type(scores) != dict</code>, как проверка аргументов в лекции 6.</li>
+  </ul>
+  <p>Сохранение тоже может не получиться: файл только для чтения, нет прав, нет папки. Это ошибки семейства <code>OSError</code>. Устойчивое сохранение сообщает о них и возвращает <code>False</code>, а программа работает дальше.</p>
+  <figure class="code"><figcaption><span class="code-name">safe_save.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-c">import</span> <span class="t-t">pickle</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># save_scores: str dict -&gt; bool</span></span>
+<span class="l"><span class="t-m"># Сохраняет рекорды. False и сообщение, если записать нельзя.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">save_scores</span>(<span class="t-v">filename</span>, <span class="t-v">scores</span>):</span>
+<span class="l">    <span class="t-c">try</span>:</span>
+<span class="l">        <span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-v">filename</span>, <span class="t-s">"wb"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">            <span class="t-t">pickle</span>.<span class="t-f">dump</span>(<span class="t-v">scores</span>, <span class="t-v">f</span>)</span>
+<span class="l">    <span class="t-c">except</span> <span class="t-t">OSError</span> <span class="t-c">as</span> <span class="t-v">exc</span>:</span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"Сохранить не удалось: </span><span class="t-k">{</span><span class="t-v">exc</span><span class="t-k">}</span><span class="t-s">"</span>)</span>
+<span class="l">        <span class="t-c">return</span> <span class="t-k">False</span></span>
+<span class="l">    <span class="t-c">return</span> <span class="t-k">True</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">save_scores</span>(<span class="t-s">"scores.pkl"</span>, {<span class="t-s">"Анна"</span>: <span class="t-n">150</span>}))</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">save_scores</span>(<span class="t-s">"archive/scores.pkl"</span>, {<span class="t-s">"Анна"</span>: <span class="t-n">150</span>}))</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">True
+Сохранить не удалось: [Errno 2] No such file or directory: 'archive/scores.pkl'
+False</pre></div></figure>
+  <p>Папки <code>archive</code> нет, поэтому вторая запись не удалась. Программа об этом сообщила и не упала. Данные при этом остались в памяти: их можно сохранить при следующем изменении.</p>
+  <div class="note kr"><span class="tag">Проверь сам</span>
+    <p>Устойчивость проверяют руками, как просит слайд 76. Удали файл данных или перенеси его в другую папку. Открой его в блокноте и впиши текст. В свойствах файла поставь «только для чтения». После каждого такого шага запусти программу: она должна сообщить, что случилось, и продолжить работу.</p>
+  </div>
+
+  <div class="lab" id="w-break">
+    <div class="lab-head"><b>Тренажёр 4</b><h3>Испорти файл</h3></div>
+    <div class="lab-body">
+      <p>Программа загружает рекорды из файла <code>scores.pkl</code> и печатает рекорд Анны. Выбери загрузку и сделай что-нибудь с файлом.</p>
+      <div class="chipset" id="br-versions" role="group" aria-label="Загрузка">
+        <button type="button" aria-pressed="true">как в лекции 9</button>
+        <button type="button" aria-pressed="false">устойчивая</button>
+      </div>
+      <div class="op-buttons" id="br-states" role="group" aria-label="Что случилось с файлом"></div>
+      <div class="expr" id="br-code"></div>
+      <div class="screen"><small>Что на экране</small><span id="br-screen"></span></div>
+      <p class="say" id="br-say" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="recap"><h3>Итог раздела</h3><ul>
+    <li>Загрузка: <code>except FileNotFoundError</code> — файла нет, <code>except Exception as exc</code> — файл не читается, проверка <code>type</code> — не те данные. Во всех случаях — сообщение и начальные данные.</li>
+    <li>Сохранение: <code>except OSError as exc</code> — сообщение и <code>False</code>.</li>
+    <li>Проверка руками: удалить, перенести, испортить файл, сделать его только для чтения.</li>
+  </ul></div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="sec" id="where" data-toc="Где нужен try">
+  <header class="sec-head"><span class="sec-num">6</span><div><h2>Где нужен try</h2><p>И где он только мешает</p></div></header>
+  <p>У нас уже два способа сообщить об ошибке. Наши функции с лекции 6 возвращают <code>None</code> или <code>False</code> — это ошибка как ответ функции, её проверяют обычным <code>if</code>. Встроенные действия Python — <code>int</code>, <code>open</code>, <code>pickle.load</code> — не возвращают «плохой ответ», а выдают ошибку. Её ловят через <code>try</code>.</p>
+  <div class="tbl-wrap scroll" tabindex="0"><table>
+    <thead><tr><th>Что проверить</th><th>Чем</th></tr></thead>
+    <tbody>
+      <tr><td>Пользователь ввёл число</td><td><code>try</code> и <code>except ValueError</code> — заранее не проверить</td></tr>
+      <tr><td>Файл открывается и читается</td><td><code>try</code> и <code>except</code> — файл могут испортить в любой момент</td></tr>
+      <tr><td>Число в нужных границах</td><td><code>if</code></td></tr>
+      <tr><td>Ключ есть в словаре</td><td><code>if key in data</code> или <code>data.get(key)</code></td></tr>
+      <tr><td>Наша функция ответила «нельзя»</td><td><code>if result is None</code> или <code>if not ok</code></td></tr>
+      <tr><td>Пункт меню</td><td><code>if choice == "1"</code> — строку сравнивают, переводить в число не нужно</td></tr>
+    </tbody>
+  </table></div>
+  <p>Три правила, чтобы <code>try</code> помогал, а не мешал:</p>
+  <ul>
+    <li><strong>Маленький блок <code>try</code>.</strong> В нём только строки, где ждём ошибку. Если обернуть в <code>try</code> всю программу, после первой ошибки она закончится, а не спросит снова.</li>
+    <li><strong>Ловить только ожидаемое.</strong> <code>except ValueError</code> вокруг ввода, а не <code>except Exception</code>: иначе вместе с неверным вводом поймаются и опечатки в программе.</li>
+    <li><strong>Не прятать ошибку.</strong> Если без <code>except Exception</code> не обойтись, печатай тип и текст ошибки. Вот что получается, когда в программу закралась опечатка:</li>
+  </ul>
+  <figure class="code"><figcaption><span class="code-name">typo.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-c">import</span> <span class="t-t">pickle</span></span>
+<span class="l"></span>
+<span class="l"><span class="t-c">try</span>:</span>
+<span class="l">    <span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"good.pkl"</span>, <span class="t-s">"rb"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">        <span class="t-v">scores</span> = <span class="t-t">pickle</span>.<span class="t-f">lod</span>(<span class="t-v">f</span>)          <span class="t-m"># опечатка</span></span>
+<span class="l"><span class="t-c">except</span> <span class="t-t">Exception</span> <span class="t-c">as</span> <span class="t-v">exc</span>:</span>
+<span class="l">    <span class="t-f">print</span>(<span class="t-s">"Не вышло:"</span>, <span class="t-t">type</span>(<span class="t-v">exc</span>).<span class="t-v">__name__</span>, <span class="t-v">exc</span>)</span>
+<span class="l">    <span class="t-v">scores</span> = {}</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-v">scores</span>)</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">Не вышло: AttributeError module 'pickle' has no attribute 'lod'
+{}</pre></div></figure>
+  <p>Без печати программа молча начала бы с пустого словаря, и искать причину пришлось бы долго. А так сразу видно: <code>AttributeError</code>, в модуле <code>pickle</code> нет <code>lod</code>.</p>
+  <div class="note"><span class="tag">Дальше</span>
+    <p>После третьей контрольной начнётся блок «Спецификация и тесты»: там функции проверяют тестами. Тест с неверными данными лектор называет негативным, и ожидаемый ответ в нём — либо код ошибки, например <code>None</code>, либо ошибка Python (слайд 102). Сегодняшние два способа — как раз эти варианты.</p>
+  </div>
+
+  <div class="lab" id="w-bugs">
+    <div class="lab-head"><b>Охота на баги</b><h3>Сетка с дырами</h3></div>
+    <div class="lab-body">
+      <p>В каждой программе одна ошибка. Щёлкни по строке, которую нужно исправить.</p>
+      <div class="chipset" id="bug-tabs" role="tablist" aria-label="Программы с ошибками"></div>
+      <div id="bug-cases" style="margin-top:.9rem">
+        <div class="bug-case" data-answer="6" data-near="4">
+          <p class="bug-q">Программа делит счёт. Пользователь ввёл «120 0».</p>
+<div class="bug-code scroll"><button type="button" class="bug-line" data-n="1"><span class="bug-n">1</span><code><span class="t-v">text</span> = <span class="t-f">input</span>(<span class="t-s">"Сумма и число друзей: "</span>)</code></button><button type="button" class="bug-line" data-n="2"><span class="bug-n">2</span><code><span class="t-c">try</span>:</code></button><button type="button" class="bug-line" data-n="3"><span class="bug-n">3</span><code>    <span class="t-v">total</span>, <span class="t-v">friends</span> = <span class="t-v">text</span>.<span class="t-f">split</span>()</code></button><button type="button" class="bug-line" data-n="4"><span class="bug-n">4</span><code>    <span class="t-v">share</span> = <span class="t-t">int</span>(<span class="t-v">total</span>) / <span class="t-t">int</span>(<span class="t-v">friends</span>)</code></button><button type="button" class="bug-line" data-n="5"><span class="bug-n">5</span><code>    <span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"Каждому: </span><span class="t-k">{</span><span class="t-v">share</span><span class="t-k">:.2f}</span><span class="t-s">"</span>)</code></button><button type="button" class="bug-line" data-n="6"><span class="bug-n">6</span><code><span class="t-c">except</span> <span class="t-t">ValueError</span>:</code></button><button type="button" class="bug-line" data-n="7"><span class="bug-n">7</span><code>    <span class="t-f">print</span>(<span class="t-s">"Нужно два целых числа"</span>)</code></button></div><pre class="bug-msg scroll" hidden>Traceback (most recent call last):
+  File "split.py", line 4, in &lt;module&gt;
+    share = int(total) / int(friends)
+ZeroDivisionError: division by zero</pre>
+          <p class="say bug-why" hidden>Верно. <code>except ValueError</code> ловит только неверные числа, а здесь деление на ноль. Нужен ещё <code>except ZeroDivisionError</code> со своим сообщением.</p>
+        </div>
+        <div class="bug-case" data-answer="4" hidden>
+          <p class="bug-q">На слово вместо возраста программа должна попросить целое число. Пользователь ввёл «двадцать».</p>
+<div class="bug-code scroll"><button type="button" class="bug-line" data-n="1"><span class="bug-n">1</span><code><span class="t-c">try</span>:</code></button><button type="button" class="bug-line" data-n="2"><span class="bug-n">2</span><code>    <span class="t-v">age</span> = <span class="t-t">int</span>(<span class="t-f">input</span>(<span class="t-s">"Возраст: "</span>))</code></button><button type="button" class="bug-line" data-n="3"><span class="bug-n">3</span><code>    <span class="t-f">print</span>(<span class="t-s">"Через год:"</span>, <span class="t-v">age</span> + <span class="t-n">1</span>)</code></button><button type="button" class="bug-line" data-n="4"><span class="bug-n">4</span><code><span class="t-c">except</span> <span class="t-t">Exception</span>:</code></button><button type="button" class="bug-line" data-n="5"><span class="bug-n">5</span><code>    <span class="t-f">print</span>(<span class="t-s">"Что-то пошло не так"</span>)</code></button><button type="button" class="bug-line" data-n="6"><span class="bug-n">6</span><code><span class="t-c">except</span> <span class="t-t">ValueError</span>:</code></button><button type="button" class="bug-line" data-n="7"><span class="bug-n">7</span><code>    <span class="t-f">print</span>(<span class="t-s">"Возраст нужно ввести целым числом"</span>)</code></button></div><pre class="bug-msg scroll plain" hidden>Что на экране:
+Возраст: двадцать
+Что-то пошло не так</pre>
+          <p class="say bug-why" hidden>Верно. <code>ValueError</code> — частный случай <code>Exception</code>, поэтому первым срабатывает <code>except Exception</code>, а до <code>except ValueError</code> дело не доходит. Общий случай ставят последним.</p>
+        </div>
+        <div class="bug-case" data-answer="4" hidden>
+          <p class="bug-q">Пользователь ввёл верный возраст 17, а программа спрашивает снова и снова.</p>
+<div class="bug-code scroll"><button type="button" class="bug-line" data-n="1"><span class="bug-n">1</span><code><span class="t-k">def</span> <span class="t-f">read_int</span>(<span class="t-v">prompt</span>):</code></button><button type="button" class="bug-line" data-n="2"><span class="bug-n">2</span><code>    <span class="t-c">while</span> <span class="t-k">True</span>:</code></button><button type="button" class="bug-line" data-n="3"><span class="bug-n">3</span><code>        <span class="t-c">try</span>:</code></button><button type="button" class="bug-line" data-n="4"><span class="bug-n">4</span><code>            <span class="t-v">value</span> = <span class="t-t">int</span>(<span class="t-f">input</span>(<span class="t-v">prompt</span>))</code></button><button type="button" class="bug-line" data-n="5"><span class="bug-n">5</span><code>        <span class="t-c">except</span> <span class="t-t">ValueError</span>:</code></button><button type="button" class="bug-line" data-n="6"><span class="bug-n">6</span><code>            <span class="t-f">print</span>(<span class="t-s">"Нужно целое число"</span>)</code></button><button type="button" class="bug-line" data-n="7"><span class="bug-n">7</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="8"><span class="bug-n">8</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="9"><span class="bug-n">9</span><code><span class="t-v">age</span> = <span class="t-f">read_int</span>(<span class="t-s">"Возраст: "</span>)</code></button><button type="button" class="bug-line" data-n="10"><span class="bug-n">10</span><code><span class="t-f">print</span>(<span class="t-s">"Через год:"</span>, <span class="t-v">age</span> + <span class="t-n">1</span>)</code></button></div><pre class="bug-msg scroll plain" hidden>Что на экране:
+Возраст: 17
+Возраст: 17
+Возраст: 17
+… и так без конца</pre>
+          <p class="say bug-why" hidden>Верно. Число получено, но из цикла <code>while True</code> ничего не выводит. Нужно <code>return int(input(prompt))</code>: <code>return</code> выходит и из цикла, и из функции.</p>
+        </div>
+        <div class="bug-case" data-answer="7" data-near="8" hidden>
+          <p class="bug-q">Цикл со слайда 74 переписан по памяти. Пользователь ввёл «abc».</p>
+<div class="bug-code scroll"><button type="button" class="bug-line" data-n="1"><span class="bug-n">1</span><code><span class="t-v">valid</span> = <span class="t-k">False</span></code></button><button type="button" class="bug-line" data-n="2"><span class="bug-n">2</span><code><span class="t-c">while</span> <span class="t-k">not</span> <span class="t-v">valid</span>:</code></button><button type="button" class="bug-line" data-n="3"><span class="bug-n">3</span><code>    <span class="t-c">try</span>:</code></button><button type="button" class="bug-line" data-n="4"><span class="bug-n">4</span><code>        <span class="t-v">x</span> = <span class="t-t">int</span>(<span class="t-f">input</span>(<span class="t-s">"Число: "</span>))</code></button><button type="button" class="bug-line" data-n="5"><span class="bug-n">5</span><code>    <span class="t-c">except</span> <span class="t-t">ValueError</span>:</code></button><button type="button" class="bug-line" data-n="6"><span class="bug-n">6</span><code>        <span class="t-f">print</span>(<span class="t-s">"Нужно число"</span>)</code></button><button type="button" class="bug-line" data-n="7"><span class="bug-n">7</span><code>        <span class="t-v">valid</span> = <span class="t-k">True</span></code></button><button type="button" class="bug-line" data-n="8"><span class="bug-n">8</span><code><span class="t-f">print</span>(<span class="t-s">"Готово:"</span>, <span class="t-v">x</span>)</code></button></div><pre class="bug-msg scroll" hidden>Traceback (most recent call last):
+  File "flag.py", line 8, in &lt;module&gt;
+    print("Готово:", x)
+NameError: name 'x' is not defined</pre>
+          <p class="say bug-why" hidden>Верно. <code>valid = True</code> стоит в <code>except</code>: после неверного ввода цикл заканчивается, а числа нет. Эта строка должна стоять в <code>try</code> сразу после ввода.</p>
+        </div>
+        <div class="bug-case" data-answer="8" hidden>
+          <p class="bug-q">Файл с рекордами в порядке, а программа всегда начинает с пустого словаря.</p>
+<div class="bug-code scroll"><button type="button" class="bug-line" data-n="1"><span class="bug-n">1</span><code><span class="t-c">import</span> <span class="t-t">pickle</span></code></button><button type="button" class="bug-line" data-n="2"><span class="bug-n">2</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="3"><span class="bug-n">3</span><code><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"best.pkl"</span>, <span class="t-s">"wb"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</code></button><button type="button" class="bug-line" data-n="4"><span class="bug-n">4</span><code>    <span class="t-t">pickle</span>.<span class="t-f">dump</span>({<span class="t-s">"Анна"</span>: <span class="t-n">120</span>}, <span class="t-v">f</span>)</code></button><button type="button" class="bug-line" data-n="5"><span class="bug-n">5</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="6"><span class="bug-n">6</span><code><span class="t-c">try</span>:</code></button><button type="button" class="bug-line" data-n="7"><span class="bug-n">7</span><code>    <span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"best.pkl"</span>, <span class="t-s">"rb"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</code></button><button type="button" class="bug-line" data-n="8"><span class="bug-n">8</span><code>        <span class="t-v">scores</span> = <span class="t-t">pickle</span>.<span class="t-f">lod</span>(<span class="t-v">f</span>)</code></button><button type="button" class="bug-line" data-n="9"><span class="bug-n">9</span><code><span class="t-c">except</span> <span class="t-t">Exception</span>:</code></button><button type="button" class="bug-line" data-n="10"><span class="bug-n">10</span><code>    <span class="t-v">scores</span> = {}</code></button><button type="button" class="bug-line" data-n="11"><span class="bug-n">11</span><code><span class="t-f">print</span>(<span class="t-s">"Рекорды:"</span>, <span class="t-v">scores</span>)</code></button></div><pre class="bug-msg scroll plain" hidden>Что на экране:
+Рекорды: {}</pre>
+          <p class="say bug-why" hidden>Верно. Опечатка: <code>lod</code> вместо <code>load</code>. Это <code>AttributeError</code>, но <code>except Exception</code> молча её проглатывает. С печатью <code>type(exc).__name__</code> ошибку было бы видно сразу.</p>
+        </div>
+        <div class="bug-case" data-answer="2" data-near="9" hidden>
+          <p class="bug-q">Программа спрашивает цену. Пользователь ввёл «дорого».</p>
+<div class="bug-code scroll"><button type="button" class="bug-line" data-n="1"><span class="bug-n">1</span><code><span class="t-k">def</span> <span class="t-f">read_price</span>(<span class="t-v">prompt</span>):</code></button><button type="button" class="bug-line" data-n="2"><span class="bug-n">2</span><code>    <span class="t-c">try</span>:</code></button><button type="button" class="bug-line" data-n="3"><span class="bug-n">3</span><code>        <span class="t-c">return</span> <span class="t-t">float</span>(<span class="t-f">input</span>(<span class="t-v">prompt</span>))</code></button><button type="button" class="bug-line" data-n="4"><span class="bug-n">4</span><code>    <span class="t-c">except</span> <span class="t-t">ValueError</span>:</code></button><button type="button" class="bug-line" data-n="5"><span class="bug-n">5</span><code>        <span class="t-f">print</span>(<span class="t-s">"Нужно число"</span>)</code></button><button type="button" class="bug-line" data-n="6"><span class="bug-n">6</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="7"><span class="bug-n">7</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="8"><span class="bug-n">8</span><code><span class="t-v">price</span> = <span class="t-f">read_price</span>(<span class="t-s">"Цена: "</span>)</code></button><button type="button" class="bug-line" data-n="9"><span class="bug-n">9</span><code><span class="t-f">print</span>(<span class="t-s">"С налогом:"</span>, <span class="t-v">price</span> * <span class="t-n">1.19</span>)</code></button></div><pre class="bug-msg scroll" hidden>Traceback (most recent call last):
+  File "price.py", line 9, in &lt;module&gt;
+    print("С налогом:", price * 1.19)
+TypeError: unsupported operand type(s) for *: 'NoneType' and 'float'</pre>
+          <p class="say bug-why" hidden>Верно. Цикла нет: после сообщения функция заканчивается и возвращает <code>None</code>, а <code>None * 1.19</code> — уже <code>TypeError</code>. Вокруг <code>try</code> нужен <code>while True:</code>, чтобы спросить снова.</p>
+        </div>
+      </div>
+      <p class="say" id="bug-say" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="recap"><h3>Итог раздела</h3><ul>
+    <li><code>try</code> — для ввода чисел и работы с файлами; границы, ключи и ответы наших функций проверяет <code>if</code>.</li>
+    <li>Блок <code>try</code> маленький, ловим только ожидаемое.</li>
+    <li><code>except Exception</code> — только с печатью типа и текста ошибки.</li>
+  </ul></div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="sec" id="club" data-toc="Практикум: фитнес-клуб">
+  <header class="sec-head"><span class="sec-num">7</span><div><h2>Практикум: фитнес-клуб</h2><p>Клуб, который нельзя уронить</p></div></header>
+  <p>Берём фитнес-клуб из прошлой лекции и делаем его устойчивым: загрузка и сохранение — как в разделе 5, номера карт и количество посещений — через <code>read_int</code>. Начальные данные теперь в отдельной функции <code>start_data</code>: загрузка обращается к ней в трёх местах.</p>
+  <p>Чтобы проверить клуб на прочность, нужен испорченный файл. Его делает маленькая программа:</p>
+  <figure class="code"><figcaption><span class="code-name">break_file.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-m"># break_file.py: проверка на прочность, портим файл данных.</span></span>
+<span class="l"><span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-s">"members.pkl"</span>, <span class="t-s">"w"</span>, <span class="t-v">encoding</span>=<span class="t-s">"utf-8"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">    <span class="t-v">f</span>.<span class="t-f">write</span>(<span class="t-s">"Здесь кто-то писал в блокноте"</span>)</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-s">"Файл members.pkl испорчен"</span>)</span></code></pre></figure>
+  <p>Вот клуб целиком. Его запустили три раза, а между первым и вторым запуском выполнили <code>break_file.py</code>.</p>
+  <figure class="code"><figcaption><span class="code-name">Ivanov.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-c">import</span> <span class="t-t">pickle</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># start_data: -&gt; tuple</span></span>
+<span class="l"><span class="t-m"># Начальные тарифы и клиенты.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">start_data</span>():</span>
+<span class="l">    <span class="t-v">tariffs</span> = {</span>
+<span class="l">        <span class="t-s">"утро"</span>: [<span class="t-s">"тренажёры"</span>],</span>
+<span class="l">        <span class="t-s">"полный"</span>: [<span class="t-s">"тренажёры"</span>, <span class="t-s">"бассейн"</span>, <span class="t-s">"сауна"</span>],</span>
+<span class="l">    }</span>
+<span class="l">    <span class="t-v">members</span> = {</span>
+<span class="l">        <span class="t-n">501</span>: {<span class="t-s">"name"</span>: <span class="t-s">"Анна"</span>, <span class="t-s">"tariff"</span>: <span class="t-s">"полный"</span>,</span>
+<span class="l">              <span class="t-s">"visits"</span>: {<span class="t-s">"бассейн"</span>: <span class="t-n">2</span>}},</span>
+<span class="l">        <span class="t-n">502</span>: {<span class="t-s">"name"</span>: <span class="t-s">"Борис"</span>, <span class="t-s">"tariff"</span>: <span class="t-s">"утро"</span>, <span class="t-s">"visits"</span>: {}},</span>
+<span class="l">        <span class="t-n">504</span>: {<span class="t-s">"name"</span>: <span class="t-s">"Вера"</span>, <span class="t-s">"tariff"</span>: <span class="t-s">"полный"</span>,</span>
+<span class="l">              <span class="t-s">"visits"</span>: {<span class="t-s">"сауна"</span>: <span class="t-n">1</span>}},</span>
+<span class="l">    }</span>
+<span class="l">    <span class="t-c">return</span> <span class="t-v">tariffs</span>, <span class="t-v">members</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># load_data: str -&gt; tuple</span></span>
+<span class="l"><span class="t-m"># Тарифы и клиенты из файла. Если файла нет, он не читается</span></span>
+<span class="l"><span class="t-m"># или в нём не те данные, — сообщение и начальные данные.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">load_data</span>(<span class="t-v">filename</span>):</span>
+<span class="l">    <span class="t-c">try</span>:</span>
+<span class="l">        <span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-v">filename</span>, <span class="t-s">"rb"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">            <span class="t-v">tariffs</span>, <span class="t-v">members</span> = <span class="t-t">pickle</span>.<span class="t-f">load</span>(<span class="t-v">f</span>)</span>
+<span class="l">    <span class="t-c">except</span> <span class="t-t">FileNotFoundError</span>:</span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"Файла </span><span class="t-k">{</span><span class="t-v">filename</span><span class="t-k">}</span><span class="t-s"> нет, берём начальные данные"</span>)</span>
+<span class="l">        <span class="t-c">return</span> <span class="t-f">start_data</span>()</span>
+<span class="l">    <span class="t-c">except</span> <span class="t-t">Exception</span> <span class="t-c">as</span> <span class="t-v">exc</span>:</span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"Файл </span><span class="t-k">{</span><span class="t-v">filename</span><span class="t-k">}</span><span class="t-s"> не читается "</span></span>
+<span class="l">              <span class="t-k">f</span><span class="t-s">"(</span><span class="t-k">{</span><span class="t-t">type</span>(<span class="t-v">exc</span>).<span class="t-v">__name__</span><span class="t-k">}</span><span class="t-s">), берём начальные данные"</span>)</span>
+<span class="l">        <span class="t-c">return</span> <span class="t-f">start_data</span>()</span>
+<span class="l">    <span class="t-c">if</span> <span class="t-t">type</span>(<span class="t-v">tariffs</span>) != <span class="t-t">dict</span> <span class="t-k">or</span> <span class="t-t">type</span>(<span class="t-v">members</span>) != <span class="t-t">dict</span>:</span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"В файле </span><span class="t-k">{</span><span class="t-v">filename</span><span class="t-k">}</span><span class="t-s"> не те данные, "</span></span>
+<span class="l">              <span class="t-s">"берём начальные данные"</span>)</span>
+<span class="l">        <span class="t-c">return</span> <span class="t-f">start_data</span>()</span>
+<span class="l">    <span class="t-c">return</span> <span class="t-v">tariffs</span>, <span class="t-v">members</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># save_data: str dict dict -&gt; bool</span></span>
+<span class="l"><span class="t-m"># Сохраняет данные. False и сообщение, если записать нельзя.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">save_data</span>(<span class="t-v">filename</span>, <span class="t-v">tariffs</span>, <span class="t-v">members</span>):</span>
+<span class="l">    <span class="t-c">try</span>:</span>
+<span class="l">        <span class="t-c">with</span> <span class="t-f">open</span>(<span class="t-v">filename</span>, <span class="t-s">"wb"</span>) <span class="t-c">as</span> <span class="t-v">f</span>:</span>
+<span class="l">            <span class="t-t">pickle</span>.<span class="t-f">dump</span>((<span class="t-v">tariffs</span>, <span class="t-v">members</span>), <span class="t-v">f</span>)</span>
+<span class="l">    <span class="t-c">except</span> <span class="t-t">OSError</span> <span class="t-c">as</span> <span class="t-v">exc</span>:</span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"Сохранить не удалось: </span><span class="t-k">{</span><span class="t-v">exc</span><span class="t-k">}</span><span class="t-s">"</span>)</span>
+<span class="l">        <span class="t-c">return</span> <span class="t-k">False</span></span>
+<span class="l">    <span class="t-c">return</span> <span class="t-k">True</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># read_int: str -&gt; int</span></span>
+<span class="l"><span class="t-m"># Спрашивает целое число, пока не введут правильно.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">read_int</span>(<span class="t-v">prompt</span>):</span>
+<span class="l">    <span class="t-c">while</span> <span class="t-k">True</span>:</span>
+<span class="l">        <span class="t-c">try</span>:</span>
+<span class="l">            <span class="t-c">return</span> <span class="t-t">int</span>(<span class="t-f">input</span>(<span class="t-v">prompt</span>))</span>
+<span class="l">        <span class="t-c">except</span> <span class="t-t">ValueError</span>:</span>
+<span class="l">            <span class="t-f">print</span>(<span class="t-s">"Нужно целое число"</span>)</span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># register: dict dict str str -&gt; int</span></span>
+<span class="l"><span class="t-m"># Записывает клиента и возвращает номер карты.</span></span>
+<span class="l"><span class="t-m"># None, если такого тарифа нет.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">register</span>(<span class="t-v">tariffs</span>, <span class="t-v">members</span>, <span class="t-v">name</span>, <span class="t-v">tariff</span>):</span>
+<span class="l">    <span class="t-c">if</span> <span class="t-v">tariff</span> <span class="t-k">not</span> <span class="t-k">in</span> <span class="t-v">tariffs</span>:</span>
+<span class="l">        <span class="t-c">return</span> <span class="t-k">None</span></span>
+<span class="l">    <span class="t-v">number</span> = <span class="t-n">0</span></span>
+<span class="l">    <span class="t-c">for</span> <span class="t-v">key</span> <span class="t-k">in</span> <span class="t-v">members</span>:              <span class="t-m"># самый большой номер карты</span></span>
+<span class="l">        <span class="t-c">if</span> <span class="t-v">key</span> &gt; <span class="t-v">number</span>:</span>
+<span class="l">            <span class="t-v">number</span> = <span class="t-v">key</span></span>
+<span class="l">    <span class="t-v">number</span> += <span class="t-n">1</span></span>
+<span class="l">    <span class="t-v">members</span>[<span class="t-v">number</span>] = {<span class="t-s">"name"</span>: <span class="t-v">name</span>, <span class="t-s">"tariff"</span>: <span class="t-v">tariff</span>,</span>
+<span class="l">                       <span class="t-s">"visits"</span>: {}}</span>
+<span class="l">    <span class="t-c">return</span> <span class="t-v">number</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># add_visit: dict dict int str int -&gt; bool</span></span>
+<span class="l"><span class="t-m"># Отмечает посещения зоны.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">add_visit</span>(<span class="t-v">tariffs</span>, <span class="t-v">members</span>, <span class="t-v">number</span>, <span class="t-v">zone</span>, <span class="t-v">count</span>):</span>
+<span class="l">    <span class="t-c">if</span> <span class="t-v">number</span> <span class="t-k">not</span> <span class="t-k">in</span> <span class="t-v">members</span> <span class="t-k">or</span> <span class="t-v">count</span> &lt; <span class="t-n">1</span>:</span>
+<span class="l">        <span class="t-c">return</span> <span class="t-k">False</span></span>
+<span class="l">    <span class="t-v">member</span> = <span class="t-v">members</span>[<span class="t-v">number</span>]</span>
+<span class="l">    <span class="t-c">if</span> <span class="t-v">zone</span> <span class="t-k">not</span> <span class="t-k">in</span> <span class="t-v">tariffs</span>[<span class="t-v">member</span>[<span class="t-s">"tariff"</span>]]:</span>
+<span class="l">        <span class="t-c">return</span> <span class="t-k">False</span></span>
+<span class="l">    <span class="t-v">visits</span> = <span class="t-v">member</span>[<span class="t-s">"visits"</span>]</span>
+<span class="l">    <span class="t-v">visits</span>[<span class="t-v">zone</span>] = <span class="t-v">visits</span>.<span class="t-f">get</span>(<span class="t-v">zone</span>, <span class="t-n">0</span>) + <span class="t-v">count</span></span>
+<span class="l">    <span class="t-c">return</span> <span class="t-k">True</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># main: -&gt; None</span></span>
+<span class="l"><span class="t-m"># Загружает данные при старте и сохраняет после каждого изменения.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">main</span>():</span>
+<span class="l">    <span class="t-v">filename</span> = <span class="t-s">"members.pkl"</span></span>
+<span class="l">    <span class="t-v">tariffs</span>, <span class="t-v">members</span> = <span class="t-f">load_data</span>(<span class="t-v">filename</span>)</span>
+<span class="l">    <span class="t-c">while</span> <span class="t-k">True</span>:</span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-s">"1 - запись | 2 - посещение | 0 - выход"</span>)</span>
+<span class="l">        <span class="t-v">choice</span> = <span class="t-f">input</span>(<span class="t-s">"Выбор: "</span>).<span class="t-f">strip</span>()</span>
+<span class="l">        <span class="t-c">if</span> <span class="t-v">choice</span> == <span class="t-s">"1"</span>:</span>
+<span class="l">            <span class="t-v">name</span> = <span class="t-f">input</span>(<span class="t-s">"Имя: "</span>).<span class="t-f">strip</span>()</span>
+<span class="l">            <span class="t-v">tariff</span> = <span class="t-f">input</span>(<span class="t-s">"Тариф: "</span>).<span class="t-f">strip</span>()</span>
+<span class="l">            <span class="t-v">number</span> = <span class="t-f">register</span>(<span class="t-v">tariffs</span>, <span class="t-v">members</span>, <span class="t-v">name</span>, <span class="t-v">tariff</span>)</span>
+<span class="l">            <span class="t-c">if</span> <span class="t-v">number</span> <span class="t-k">is</span> <span class="t-k">None</span>:</span>
+<span class="l">                <span class="t-f">print</span>(<span class="t-s">"Такого тарифа нет"</span>)</span>
+<span class="l">            <span class="t-c">else</span>:</span>
+<span class="l">                <span class="t-f">save_data</span>(<span class="t-v">filename</span>, <span class="t-v">tariffs</span>, <span class="t-v">members</span>)</span>
+<span class="l">                <span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"Клиент записан, карта </span><span class="t-k">{</span><span class="t-v">number</span><span class="t-k">}</span><span class="t-s">"</span>)</span>
+<span class="l">        <span class="t-c">elif</span> <span class="t-v">choice</span> == <span class="t-s">"2"</span>:</span>
+<span class="l">            <span class="t-v">number</span> = <span class="t-f">read_int</span>(<span class="t-s">"Карта: "</span>)</span>
+<span class="l">            <span class="t-v">zone</span> = <span class="t-f">input</span>(<span class="t-s">"Зона: "</span>).<span class="t-f">strip</span>()</span>
+<span class="l">            <span class="t-v">count</span> = <span class="t-f">read_int</span>(<span class="t-s">"Сколько раз: "</span>)</span>
+<span class="l">            <span class="t-c">if</span> <span class="t-f">add_visit</span>(<span class="t-v">tariffs</span>, <span class="t-v">members</span>, <span class="t-v">number</span>, <span class="t-v">zone</span>, <span class="t-v">count</span>):</span>
+<span class="l">                <span class="t-f">save_data</span>(<span class="t-v">filename</span>, <span class="t-v">tariffs</span>, <span class="t-v">members</span>)</span>
+<span class="l">                <span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"Посещения: </span><span class="t-k">{</span><span class="t-v">members</span>[<span class="t-v">number</span>][<span class="t-s">'visits'</span>]<span class="t-k">}</span><span class="t-s">"</span>)</span>
+<span class="l">            <span class="t-c">else</span>:</span>
+<span class="l">                <span class="t-f">print</span>(<span class="t-s">"Отметить нельзя"</span>)</span>
+<span class="l">        <span class="t-c">elif</span> <span class="t-v">choice</span> == <span class="t-s">"0"</span>:</span>
+<span class="l">            <span class="t-c">break</span></span>
+<span class="l">        <span class="t-c">else</span>:</span>
+<span class="l">            <span class="t-f">print</span>(<span class="t-s">"Такого пункта нет"</span>)</span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">main</span>()</span></code></pre><div class="out"><div class="out-label"><span>Запуск 1</span><span class="out-legend"><span class="typed">так</span> выделен ввод с клавиатуры</span></div><pre class="scroll" tabindex="0">Файла members.pkl нет, берём начальные данные
+1 - запись | 2 - посещение | 0 - выход
+Выбор: <span class="typed">1</span>
+Имя: <span class="typed">Глеб</span>
+Тариф: <span class="typed">утро</span>
+Клиент записан, карта 505
+1 - запись | 2 - посещение | 0 - выход
+Выбор: <span class="typed">2</span>
+Карта: <span class="typed">пятьсот пять</span>
+Нужно целое число
+Карта: <span class="typed">505</span>
+Зона: <span class="typed">тренажёры</span>
+Сколько раз: <span class="typed">два</span>
+Нужно целое число
+Сколько раз: <span class="typed">2</span>
+Посещения: {'тренажёры': 2}
+1 - запись | 2 - посещение | 0 - выход
+Выбор: <span class="typed">0</span></pre></div><div class="out"><div class="out-label"><span>Между запусками: break_file.py</span></div><pre class="scroll" tabindex="0">Файл members.pkl испорчен</pre></div><div class="out"><div class="out-label"><span>Запуск 2</span></div><pre class="scroll" tabindex="0">Файл members.pkl не читается (UnpicklingError), берём начальные данные
+1 - запись | 2 - посещение | 0 - выход
+Выбор: <span class="typed">1</span>
+Имя: <span class="typed">Дина</span>
+Тариф: <span class="typed">полный</span>
+Клиент записан, карта 505
+1 - запись | 2 - посещение | 0 - выход
+Выбор: <span class="typed">0</span></pre></div><div class="out"><div class="out-label"><span>Запуск 3</span></div><pre class="scroll" tabindex="0">1 - запись | 2 - посещение | 0 - выход
+Выбор: <span class="typed">2</span>
+Карта: <span class="typed">505</span>
+Зона: <span class="typed">бассейн</span>
+Сколько раз: <span class="typed">1</span>
+Посещения: {'бассейн': 1}
+1 - запись | 2 - посещение | 0 - выход
+Выбор: <span class="typed">0</span></pre></div></figure>
+  <p>Что произошло:</p>
+  <ul>
+    <li><strong>Запуск 1.</strong> Файла ещё нет — сообщение и начальные данные. Слова вместо номера карты и количества не уронили программу: <code>read_int</code> спросил снова.</li>
+    <li><strong>Между запусками</strong> файл испортили.</li>
+    <li><strong>Запуск 2.</strong> Файл не читается — сообщение с названием ошибки и снова начальные данные. Клуб работает, но Глеба в нём больше нет: испорченный файл не прочитать, и Дина получила карту 505. Программа не упала, а данные из испорченного файла потеряны — поэтому сообщение важно, пользователь должен знать, что случилось.</li>
+    <li><strong>Запуск 3.</strong> После записи Дины файл снова в порядке: данные загрузились без сообщений.</li>
+  </ul>
+  <div class="note kr"><span class="tag">На КР</span>
+    <p>Так выглядит программа для PL3: данные в <code>main</code>, устойчивые <code>load_data</code> и <code>save_data</code>, ввод чисел через функции с проверкой, сохранение после каждого изменения. Пункт меню — строка, её сравнивают без <code>try</code>. В обосновании пишут, от чего защищает каждый <code>except</code>.</p>
+  </div>
+  <div class="recap"><h3>Итог раздела</h3><ul>
+    <li>Начальные данные — в <code>start_data</code>, загрузка возвращает их при любой беде с файлом.</li>
+    <li>Все числа — через <code>read_int</code>, все изменения — с <code>save_data</code>.</li>
+    <li>Проверка на прочность: слова вместо чисел, удалённый и испорченный файл.</li>
+  </ul></div>
+</section>
+
+<!-- ============ ИТОГИ ============ -->
+<section class="sec" id="summary" data-toc="Итоги лекции">
+  <header class="sec-head"><span class="sec-num">Σ</span><div><h2>Итоги лекции</h2><p>Пять фактов и пять терминов</p></div></header>
+  <div class="sum-grid">
+    <div class="tile c"><h3>5 главных фактов</h3>
+      <ol>
+        <li>Ошибки бывают синтаксические, смысловые и времени выполнения. Ловят ошибки времени выполнения.</li>
+        <li>Traceback читают снизу вверх: тип ошибки, строка, цепочка вызовов.</li>
+        <li><code>try</code> — опасные строки, <code>except Тип</code> — ответ на ошибку. После ошибки остаток <code>try</code> пропускается.</li>
+        <li>Несколько <code>except</code> идут от частного к общему, <code>except Exception as exc</code> — последним и с печатью типа.</li>
+        <li>Устойчивая программа: ввод через функции с проверкой, загрузка при любой беде с файлом даёт начальные данные, сохранение сообщает о неудаче.</li>
+      </ol>
+    </div>
+    <div class="tile b"><h3>5 ключевых терминов</h3>
+      <dl>
+        <dt>Ошибка времени выполнения</dt><dd>Случается во время работы: неверный ввод, нет файла, деление на ноль.</dd>
+        <dt>Traceback</dt><dd>Сообщение об ошибке: тип, строка и цепочка вызовов.</dd>
+        <dt>try и except</dt><dd>Блок с опасными строками и ответ на ошибку указанного типа.</dd>
+        <dt>Семейство ошибок</dt><dd><code>except OSError</code> ловит и <code>FileNotFoundError</code>, и <code>PermissionError</code>.</dd>
+        <dt>Устойчивая программа</dt><dd>Не падает ни от ввода, ни от файла: лектор называет это fehlertolerant.</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="tbl-wrap scroll" tabindex="0"><table>
+    <thead><tr><th>Хочу</th><th>Пишу</th></tr></thead>
+    <tbody>
+      <tr><td>Поймать неверное число</td><td><code class="py"><span class="t-c">try</span>:</code> … <code class="py"><span class="t-c">except</span> <span class="t-t">ValueError</span>:</code></td></tr>
+      <tr><td>Спросить, пока не ответят правильно</td><td><code class="py"><span class="t-c">while</span> <span class="t-k">True</span>:</code> и <code class="py"><span class="t-c">return</span> <span class="t-t">int</span>(<span class="t-f">input</span>(<span class="t-v">prompt</span>))</code> в <code class="py"><span class="t-c">try</span></code></td></tr>
+      <tr><td>Проверить границы после ввода</td><td><code class="py"><span class="t-c">continue</span></code> в <code class="py"><span class="t-c">except</span></code>, потом <code class="py"><span class="t-c">if</span> <span class="t-v">low</span> &amp;<span class="t-v">lt</span>;= <span class="t-v">value</span> &amp;<span class="t-v">lt</span>;= <span class="t-v">high</span>:</code></td></tr>
+      <tr><td>Разные ответы на разные ошибки</td><td>несколько <code class="py"><span class="t-c">except</span></code>: от частного к общему</td></tr>
+      <tr><td>Один ответ на несколько ошибок</td><td><code class="py"><span class="t-c">except</span> (<span class="t-t">ValueError</span>, <span class="t-t">IndexError</span>):</code></td></tr>
+      <tr><td>Увидеть, что за ошибка</td><td><code class="py"><span class="t-c">except</span> <span class="t-t">Exception</span> <span class="t-c">as</span> <span class="t-v">exc</span>:</code> и <code class="py"><span class="t-t">type</span>(<span class="t-v">exc</span>).<span class="t-v">__name__</span></code></td></tr>
+      <tr><td>Файла нет</td><td><code class="py"><span class="t-c">except</span> <span class="t-t">FileNotFoundError</span>:</code></td></tr>
+      <tr><td>Файл испорчен</td><td><code class="py"><span class="t-c">except</span> <span class="t-t">Exception</span> <span class="t-c">as</span> <span class="t-v">exc</span>:</code> после <code class="py"><span class="t-t">FileNotFoundError</span></code></td></tr>
+      <tr><td>В файле не те данные</td><td><code class="py"><span class="t-c">if</span> <span class="t-t">type</span>(<span class="t-v">data</span>) != <span class="t-t">dict</span>:</code></td></tr>
+      <tr><td>Записать не получилось</td><td><code class="py"><span class="t-c">except</span> <span class="t-t">OSError</span> <span class="t-c">as</span> <span class="t-v">exc</span>:</code> и <code class="py"><span class="t-c">return</span> <span class="t-k">False</span></code></td></tr>
+      <tr><td>Прочитать одну строку файла</td><td><code class="py"><span class="t-v">f</span>.<span class="t-f">readline</span>()</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ ПРОВЕРЬ СЕБЯ ============ -->
+<section class="sec" id="quiz" data-toc="Проверь себя">
+  <header class="sec-head"><span class="sec-num">?</span><div><h2>Проверь себя</h2><p>Восемь вопросов</p></div></header>
+  <p>Сначала ответь сам — вслух или на бумаге. Потом открой ответ и честно отметь результат.</p>
+  <div class="quiz">
+    <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button class="btn ghost quiz-toggle" type="button">Открыть все ответы</button></div>
+
+    <details class="q"><summary><span>Чем синтаксическая ошибка отличается от ошибки времени выполнения? Приведи пример каждой.</span></summary>
+      <div class="a"><p>Синтаксическую Python находит до запуска: программа написана не по правилам, например <code>print("Привет"</code> без скобки. Ошибка времени выполнения случается во время работы правильно написанной программы: <code>int(input())</code>, а пользователь ввёл «xy».</p></div></details>
+
+    <details class="q"><summary><span>Как читать traceback?</span></summary>
+      <div class="a"><p>Снизу вверх. Последняя строка — тип ошибки и пояснение. Над ней — файл, номер строки и сама строка, где случилась ошибка. Выше — откуда была вызвана функция, и так до самого первого вызова.</p></div></details>
+
+    <details class="q"><summary><span>Что будет, если в <code>read_int</code> ввести «abc»? А «2.5»?</span></summary>
+      <div class="a"><p>В обоих случаях <code>int</code> выдаст <code>ValueError</code>: «2.5» — не целое число. Функция напечатает сообщение и спросит снова. Программа не упадёт.</p></div></details>
+
+    <details class="q"><summary><span>Почему <code>except FileNotFoundError</code> ставят выше <code>except OSError</code> и <code>except Exception</code>?</span></summary>
+      <div class="a"><p><code>FileNotFoundError</code> — частный случай и <code>OSError</code>, и <code>Exception</code>. Python берёт первый подходящий <code>except</code> сверху. Если общий стоит выше, он перехватит и отсутствие файла, а частный никогда не сработает.</p></div></details>
+
+    <details class="q"><summary><span>Зачем в <code>except Exception as exc</code> печатают <code>type(exc).__name__</code>?</span></summary>
+      <div class="a"><p>Чтобы видеть, что именно случилось. <code>except Exception</code> ловит почти всё, в том числе опечатки в программе. Без печати ошибка исчезнет молча, и искать её придётся долго.</p></div></details>
+
+    <details class="q"><summary><span>Что делает устойчивая программа, если файл данных удалили, перенесли или испортили?</span></summary>
+      <div class="a"><p>Удалили или перенесли — <code>FileNotFoundError</code>: сообщение и начальные данные. Испортили — <code>pickle.load</code> выдаёт ошибку, её ловит <code>except Exception</code>: сообщение с названием ошибки и начальные данные. В обоих случаях программа работает дальше, а при первом изменении снова создаёт файл.</p></div></details>
+
+    <details class="q"><summary><span>Где в программе нужен <code>try</code>, а где хватает <code>if</code>?</span></summary>
+      <div class="a"><p><code>try</code> — там, где ошибку нельзя проверить заранее: перевод ввода в число, открытие и чтение файла. <code>if</code> — для границ числа, ключа в словаре, ответа наших функций (<code>None</code>, <code>False</code>) и пунктов меню.</p></div></details>
+
+    <details class="q"><summary><span>Почему <code>save_data</code> возвращает <code>True</code> или <code>False</code>, а не падает?</span></summary>
+      <div class="a"><p>Записать файл может не получиться: нет прав, файл только для чтения, нет папки. Программа не должна из-за этого падать: данные остаются в памяти. <code>False</code> сообщает вызывающему, что сохранить не удалось, — это можно проверить и в тесте.</p></div></details>
+  </div>
+
+  <div class="foot">
+    <h2>Что дальше</h2>
+    <p>Лабораторная 10: три задачи на занятии и одна дома. Потом МК2б — пробная PL3: программа из функций с сохранением, которую нельзя уронить ни вводом, ни файлом.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+/* Общие механики лекции: тема, прогресс чтения, оглавление, копирование кода, «Проверь себя». */
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+
+  /* --- три темы: светлая, тёмная, системная --- */
+  var KEY = 'py-course-theme';
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  var choice = 'system';
+  try { choice = localStorage.getItem(KEY) || 'system'; } catch (e) { /* хранилище недоступно */ }
+  function applyTheme() {
+    var eff = choice === 'system' ? (mq && mq.matches ? 'dark' : 'light') : choice;
+    root.setAttribute('data-theme', eff);
+    $$('.themes button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-set') === choice));
+    });
+  }
+  $$('.themes button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      choice = b.getAttribute('data-set');
+      try { localStorage.setItem(KEY, choice); } catch (e) { /* не страшно */ }
+      applyTheme();
+    });
+  });
+  if (mq) {
+    var onMq = function () { if (choice === 'system') applyTheme(); };
+    if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq);
+  }
+  applyTheme();
+
+  /* --- прогресс чтения и подсветка раздела в оглавлении --- */
+  var bar = $('.progress i');
+  var toc = $('#toc');
+  var links = $$('#toc a');
+  var secs = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  var ticking = false;
+  function onScroll() {
+    ticking = false;
+    var max = root.scrollHeight - window.innerHeight;
+    var y = window.pageYOffset || root.scrollTop || 0;
+    if (bar) bar.style.width = (max > 0 ? Math.min(100, y / max * 100) : 0) + '%';
+    var cur = -1;
+    for (var i = 0; i < secs.length; i++) {
+      if (secs[i] && secs[i].getBoundingClientRect().top <= 140) cur = i;
+    }
+    if (max > 0 && y >= max - 2) cur = secs.length - 1;
+    links.forEach(function (a, i) {
+      a.classList.toggle('active', i === cur);
+      a.classList.toggle('done', i < cur);
+      if (i === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    if (cur >= 0 && toc && toc.scrollHeight > toc.clientHeight && !toc.classList.contains('open')) {
+      var a = links[cur];
+      var top = a.offsetTop - toc.clientHeight / 2 + a.offsetHeight / 2;
+      toc.scrollTop = Math.max(0, top);
+    }
+  }
+  function requestTick() { if (!ticking) { ticking = true; (window.requestAnimationFrame || setTimeout)(onScroll); } }
+  window.addEventListener('scroll', requestTick, { passive: true });
+  window.addEventListener('resize', requestTick);
+  onScroll();
+
+  /* --- оглавление на телефоне --- */
+  var tocBtn = $('.toc-btn');
+  function closeToc() { if (toc) toc.classList.remove('open'); if (tocBtn) tocBtn.setAttribute('aria-expanded', 'false'); }
+  if (tocBtn && toc) {
+    tocBtn.addEventListener('click', function () {
+      var open = toc.classList.toggle('open');
+      tocBtn.setAttribute('aria-expanded', String(open));
+    });
+    links.forEach(function (a) { a.addEventListener('click', closeToc); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeToc(); });
+    document.addEventListener('click', function (e) {
+      if (toc.classList.contains('open') && !toc.contains(e.target) && !tocBtn.contains(e.target)) closeToc();
+    });
+  }
+
+  /* --- кнопка «Копировать» на каждом блоке кода --- */
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+    }
+    return legacyCopy(text);
+  }
+  function legacyCopy(text) {
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) resolve(); else reject(new Error('copy'));
+    });
+  }
+  $$('.code .copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var code = $('pre code', btn.closest('.code'));
+      var text = $$('.l', code).map(function (l) { return l.textContent; }).join('\n');
+      copyText(text).then(function () { flash(btn, 'Скопировано', 'ok'); }, function () { flash(btn, 'Не вышло', ''); });
+    });
+  });
+  function flash(btn, label, cls) {
+    var old = btn.getAttribute('data-label') || btn.textContent;
+    btn.setAttribute('data-label', old);
+    btn.textContent = label;
+    if (cls) btn.classList.add(cls);
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function () { btn.textContent = old; btn.classList.remove('ok'); }, 1600);
+  }
+
+  /* --- «Проверь себя»: раскрытие ответов и самооценка --- */
+  var quiz = $('.quiz');
+  if (quiz) {
+    var qs = $$('.q', quiz);
+    var score = $('.quiz-score');
+    var toggleAll = $('.quiz-toggle');
+    function updateScore() {
+      var yes = qs.filter(function (q) { return q.getAttribute('data-mark') === 'yes'; }).length;
+      var marked = qs.filter(function (q) { return q.hasAttribute('data-mark'); }).length;
+      if (score) score.textContent = marked ? 'Знал ответ: ' + yes + ' из ' + qs.length : 'Вопросов: ' + qs.length + '. Сначала ответь сам, потом открой ответ.';
+    }
+    qs.forEach(function (q) {
+      var box = document.createElement('div');
+      box.className = 'mark';
+      [['yes', 'Я ответил верно'], ['no', 'Надо повторить']].forEach(function (pair) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn ghost'; b.textContent = pair[1];
+        b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function () {
+          q.setAttribute('data-mark', pair[0]);
+          $$('.btn', box).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+          updateScore();
+        });
+        box.appendChild(b);
+      });
+      $('.a', q).appendChild(box);
+    });
+    if (toggleAll) {
+      toggleAll.addEventListener('click', function () {
+        var open = qs.some(function (q) { return !q.open; });
+        qs.forEach(function (q) { q.open = open; });
+        toggleAll.textContent = open ? 'Скрыть все ответы' : 'Открыть все ответы';
+      });
+    }
+    updateScore();
+  }
+})();
+
+/* Общие помощники тренажёров: значения «как в Python» и «Охота на баги». */
+(function () {
+  'use strict';
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  /* --- как Python показывает значения --- */
+  function pyRepr(s) {
+    var body = s.replace(/\\/g, '\\\\');
+    if (s.indexOf("'") >= 0 && s.indexOf('"') < 0) return '"' + body + '"';
+    return "'" + body.replace(/'/g, "\\'") + "'";
+  }
+  function pyFloat(x) {
+    if (isNaN(x)) return 'nan';
+    if (!isFinite(x)) return x < 0 ? '-inf' : 'inf';
+    if (Object.is(x, -0)) return '-0.0';
+    var a = Math.abs(x);
+    if (a !== 0 && (a >= 1e16 || a < 1e-4)) {
+      return x.toExponential().replace(/e([+-])(\d)$/, 'e$10$2');
+    }
+    return Number.isInteger(x) ? x.toFixed(0) + '.0' : String(x);
+  }
+  function pyFixed(x, d) {               /* как f"{x:.df}": округление «к чётному» при точной половине */
+    var neg = x < 0 || Object.is(x, -0);
+    var s = Math.abs(x).toFixed(Math.min(100, d + 30));
+    var dot = s.indexOf('.');
+    var keep = s.slice(0, dot) + s.slice(dot + 1, dot + 1 + d);
+    var tail = s.slice(dot + 1 + d);
+    var n = BigInt(keep);
+    var c = tail.charAt(0);
+    if (c > '5' || (c === '5' && (/[1-9]/.test(tail.slice(1)) || n % 2n === 1n))) n += 1n;
+    var t = n.toString();
+    while (t.length <= d) t = '0' + t;
+    return (neg ? '-' : '') + (d ? t.slice(0, t.length - d) + '.' + t.slice(t.length - d) : t);
+  }
+  function pyPad(n, width) {             /* как f"{n:0Wd}" */
+    var neg = n < 0n;
+    var digits = (neg ? -n : n).toString();
+    while (digits.length + (neg ? 1 : 0) < width) digits = '0' + digits;
+    return (neg ? '-' : '') + digits;
+  }
+  var RE_INT = /^[+-]?\d+(?:_\d+)*$/;
+  var RE_FLOAT = /^[+-]?(?:\d+(?:_\d+)*\.?(?:\d+(?:_\d+)*)?|\.\d+(?:_\d+)*)(?:[eE][+-]?\d+(?:_\d+)*)?$/;
+  var RE_SPECIAL = /^[+-]?(?:inf|infinity|nan)$/i;
+  function parseInt_(text) {
+    var t = text.trim();
+    return RE_INT.test(t) ? BigInt(t.replace(/_/g, '')) : null;
+  }
+  function parseFloat_(text) {
+    var t = text.trim();
+    if (RE_FLOAT.test(t)) return parseFloat(t.replace(/_/g, ''));
+    if (RE_SPECIAL.test(t)) { var low = t.toLowerCase(); return low.indexOf('nan') >= 0 ? NaN : (low.charAt(0) === '-' ? -Infinity : Infinity); }
+    return null;
+  }
+  window.PyKit = { $: $, $$: $$, el: el, pyRepr: pyRepr, pyFloat: pyFloat, pyFixed: pyFixed, pyPad: pyPad,
+    parseInt_: parseInt_, parseFloat_: parseFloat_, RE_INT: RE_INT, RE_FLOAT: RE_FLOAT };
+
+  /* --- «Охота на баги»: работает в любой лекции, где есть #bug-tabs и .bug-case --- */
+  (function () {
+    var tabs = $('#bug-tabs'); if (!tabs) return;
+    var cases = $$('.bug-case'), say = $('#bug-say'), solved = cases.map(function () { return false; });
+    function show(k) {
+      cases.forEach(function (c, j) { c.hidden = j !== k; });
+      $$('button', tabs).forEach(function (b, j) { b.setAttribute('aria-selected', String(j === k)); });
+      status();
+    }
+    function status() {
+      var n = solved.filter(Boolean).length;
+      say.textContent = n === cases.length ? 'Все баги пойманы. Так же ищи ошибки в своих программах: тип ошибки, номер строки, строка выше.'
+        : 'Поймано багов: ' + n + ' из ' + cases.length + '.';
+      $$('button', tabs).forEach(function (b, j) { b.textContent = 'Баг ' + (j + 1) + (solved[j] ? ' ✓' : ''); });
+    }
+    cases.forEach(function (c, k) {
+      var tab = el('button', '', 'Баг ' + (k + 1));
+      tab.type = 'button'; tab.setAttribute('role', 'tab');
+      tab.addEventListener('click', function () { show(k); });
+      tabs.appendChild(tab);
+      var answer = c.getAttribute('data-answer'), near = c.getAttribute('data-near');
+      var msg = $('.bug-msg', c), why = $('.bug-why', c);
+      var hint = el('p', 'say'); hint.hidden = true; hint.setAttribute('aria-live', 'polite');
+      c.appendChild(hint);
+      $$('.bug-line', c).forEach(function (line) {
+        line.addEventListener('click', function () {
+          var n = line.getAttribute('data-n');
+          $$('.bug-line', c).forEach(function (l) { l.classList.remove('miss'); });
+          if (n === answer) {
+            line.classList.add('hit'); msg.hidden = false; why.hidden = false; hint.hidden = true;
+            solved[k] = true; status();
+          } else if (!solved[k]) {
+            line.classList.add('miss'); hint.hidden = false;
+            hint.textContent = n === near
+              ? 'Почти. Именно на этой строке Python остановится. Но чинить нужно не её: причина появилась раньше. Откуда взялось значение?'
+              : 'Нет, эта строка в порядке. Прочитай программу сверху вниз, как это делает Python.';
+          }
+        });
+      });
+    });
+    show(0);
+  })();
+})();
+
+/* Длинный код внутри текста может переноситься, короткий — нет (иначе на телефоне он вылезает за край). */
+(function () {
+  'use strict';
+  var list = document.querySelectorAll('main p code, main li code, main summary code, main dd code, .note code');
+  Array.prototype.forEach.call(list, function (c) {
+    if (c.closest('pre, .steplist, .bug-line, .expr, .lab table') === null && c.textContent.length > 22) c.classList.add('wrap');
+  });
+})();
+
+</script>
+<script>
+/* ===== Тренажёры лекции 10 ===== */
+(function () {
+  'use strict';
+  var K = window.PyKit, $ = K.$, $$ = K.$$, el = K.el;
+
+  /* Чистая логика тренажёров. Её сверяет с настоящим Python файл test_js_helpers.py. */
+  var Fn = {
+    /* тренажёр 1: код, тип ошибки, сообщение Python */
+    SNIPPETS: [
+      ['int("12,5")', 'ValueError', "invalid literal for int() with base 10: '12,5'"],
+      ['120 / 0', 'ZeroDivisionError', 'division by zero'],
+      ['"Возраст: " + 18', 'TypeError', 'can only concatenate str (not "int") to str'],
+      ['prices = {"чай": 2.5}\nprices["кофе"]', 'KeyError', "'кофе'"],
+      ['items = [3, 1, 2]\nitems[3]', 'IndexError', 'list index out of range'],
+      ['total = 10\nprint(totl)', 'NameError', "name 'totl' is not defined"],
+      ['open("nope.txt")', 'FileNotFoundError', "[Errno 2] No such file or directory: 'nope.txt'"],
+      ['float("2,5")', 'ValueError', "could not convert string to float: '2,5'"],
+      ['len(5)', 'TypeError', "object of type 'int' has no len()"],
+      ['a, b = "10 20 30".split()', 'ValueError', 'too many values to unpack (expected 2)']
+    ],
+    TYPES: ['ValueError', 'TypeError', 'ZeroDivisionError', 'KeyError', 'IndexError', 'NameError', 'FileNotFoundError'],
+
+    /* тренажёр 2: шаги программы при ответах answers. Шаг: n — строка, out — экран, v — переменные;
+       x — шаг-пояснение без своей строки (возврат из функции), wait — программа ждёт ввода */
+    trace: function (prog, answers) {
+      var steps = [{ n: 0, out: '', v: {}, say: 'Нажми «Шаг»: Python выполняет программу строка за строкой.' }];
+      var out = '', v = {}, k = 0;
+      function push(n, say, extra) {
+        var s = { n: n, out: out, v: JSON.parse(JSON.stringify(v)), say: say };
+        if (extra) Object.keys(extra).forEach(function (key) { s[key] = extra[key]; });
+        steps.push(s);
+      }
+      function ask(prompt) {
+        if (k >= answers.length) return null;
+        var text = answers[k++];
+        out += prompt + text + '\n';
+        return { text: text, value: K.parseInt_(text) };
+      }
+      var r;
+      if (prog === 0) {
+        v.valid = 'False';
+        push(1, 'valid = False: правильного числа ещё нет.');
+        while (true) {
+          if (v.valid === 'True') { push(2, 'valid стало True, not valid ложно: цикл закончился.'); break; }
+          push(2, 'valid ложно, значит not valid истинно: выполняем тело цикла.');
+          push(3, 'try: дальше опасная строка. Если в ней будет ошибка, Python прыгнет в except.');
+          r = ask('Число: ');
+          if (!r) { push(4, 'Программа ждёт ответа. Допиши ещё один ответ в поле выше.', { wait: true }); return steps; }
+          if (r.value === null) {
+            push(4, 'int(' + K.pyRepr(r.text) + ') — ошибка ValueError. Остаток блока try пропускается: valid = True не выполнится.', { err: true });
+            push(6, 'Ошибка — ValueError, этот except подходит.');
+            out += 'Нужно число\n';
+            push(7, 'Сообщение пользователю. Блок except закончился, цикл проверяет условие снова.');
+          } else {
+            v.x = r.value.toString();
+            push(4, 'int(' + K.pyRepr(r.text) + ') = ' + v.x + ': ошибки нет.');
+            v.valid = 'True';
+            push(5, 'valid = True. Блок try закончился без ошибки, поэтому except пропускается.');
+          }
+        }
+        out += 'Готово: ' + v.x + '\n';
+        push(8, 'После цикла в x точно целое число.');
+        return steps;
+      }
+      push(1, 'def: Python запоминает функцию read_int. Выполняться она будет только при вызове.');
+      push(9, 'Вызов read_int("Возраст: "): Python переходит в функцию, prompt = \'Возраст: \'.');
+      v.prompt = "'Возраст: '";
+      while (true) {
+        push(2, 'while True: цикл без конца. Выйти из него можно только через return.');
+        push(3, 'try: дальше опасная строка.');
+        r = ask('Возраст: ');
+        if (!r) { push(4, 'Программа ждёт ответа. Допиши ещё один ответ в поле выше.', { wait: true }); return steps; }
+        if (r.value === null) {
+          push(4, 'int(' + K.pyRepr(r.text) + ') — ошибка ValueError. return не выполнится.', { err: true });
+          push(5, 'Ошибка — ValueError, этот except подходит.');
+          out += 'Нужно целое число\n';
+          push(6, 'Сообщение пользователю. Дальше снова while True.');
+        } else {
+          push(4, 'int(' + K.pyRepr(r.text) + ') = ' + r.value.toString() + '. return сразу выходит из цикла и из функции.');
+          break;
+        }
+      }
+      delete v.prompt;
+      v.age = r.value.toString();
+      push(9, 'Функция вернула ' + v.age + ', оно записано в age.', { x: 1 });
+      out += 'Через год: ' + (r.value + 1n).toString() + '\n';
+      push(10, 'Готово: в age правильное целое число.');
+      return steps;
+    },
+
+    /* тренажёр 3: какой except поймает ошибку */
+    PARENT: {
+      FileNotFoundError: 'OSError', PermissionError: 'OSError', OSError: 'Exception',
+      ValueError: 'Exception', ZeroDivisionError: 'ArithmeticError', ArithmeticError: 'Exception',
+      KeyError: 'LookupError', LookupError: 'Exception', UnpicklingError: 'PickleError', PickleError: 'Exception',
+      Exception: null
+    },
+    ACTIONS: [
+      ['number = int("сорок")', 'ValueError', "invalid literal for int() with base 10: 'сорок'", 'слово вместо числа'],
+      ['share = 120 / 0', 'ZeroDivisionError', 'division by zero', 'деление на ноль'],
+      ['f = open("nope.pkl", "rb")', 'FileNotFoundError', "[Errno 2] No such file or directory: 'nope.pkl'", 'файла нет'],
+      ['f = open("readonly.pkl", "wb")', 'PermissionError', "[Errno 13] Permission denied: 'readonly.pkl'", 'файл только для чтения'],
+      ['price = prices["кофе"]', 'KeyError', "'кофе'", 'нет ключа'],
+      ['scores = pickle.load(f)', 'UnpicklingError', "invalid load key, '\\xd0'.", 'в файле текст']
+    ],
+    CLAUSES: ['FileNotFoundError', 'OSError', 'ValueError', 'ZeroDivisionError', 'KeyError', 'Exception'],
+    catches: function (clause, type) {
+      for (var t = type; t; t = Fn.PARENT[t]) if (t === clause) return true;
+      return false;
+    },
+    match: function (type, clauses) {
+      for (var i = 0; i < clauses.length; i++) if (Fn.catches(clauses[i], type)) return i;
+      return -1;
+    },
+
+    /* тренажёр 4: что покажет программа при разных бедах с файлом */
+    STATES: [['ok', 'файл в порядке'], ['deleted', 'файл удалили'], ['moved', 'файл перенесли'],
+             ['text', 'вписали текст'], ['empty', 'файл пустой'], ['list', 'в файле список']],
+    OUTCOMES: {
+      old: {
+        ok: { out: ['Рекорд Анны: 120'], error: null },
+        deleted: { out: ['Рекорд Анны: 0'], error: null },
+        moved: { out: ['Рекорд Анны: 0'], error: null },
+        text: { out: [], error: "UnpicklingError: invalid load key, '\\xd0'." },
+        empty: { out: [], error: 'EOFError: Ran out of input' },
+        list: { out: [], error: "AttributeError: 'list' object has no attribute 'get'" }
+      },
+      safe: {
+        ok: { out: ['Рекорд Анны: 120'], error: null },
+        deleted: { out: ['Файла scores.pkl нет, начинаем с нуля', 'Рекорд Анны: 0'], error: null },
+        moved: { out: ['Файла scores.pkl нет, начинаем с нуля', 'Рекорд Анны: 0'], error: null },
+        text: { out: ['Файл scores.pkl не читается (UnpicklingError), начинаем с нуля', 'Рекорд Анны: 0'], error: null },
+        empty: { out: ['Файл scores.pkl не читается (EOFError), начинаем с нуля', 'Рекорд Анны: 0'], error: null },
+        list: { out: ['В файле scores.pkl не словарь, начинаем с нуля', 'Рекорд Анны: 0'], error: null }
+      }
+    },
+    LOADERS: {
+      old: 'import os\nimport pickle\n\n\ndef load_scores(filename):\n    if not os.path.exists(filename):\n        return {}\n' +
+           '    with open(filename, "rb") as f:\n        return pickle.load(f)',
+      safe: 'import pickle\n\n\ndef load_scores(filename):\n    try:\n        with open(filename, "rb") as f:\n' +
+            '            scores = pickle.load(f)\n    except FileNotFoundError:\n' +
+            '        print(f"Файла {filename} нет, начинаем с нуля")\n        return {}\n' +
+            '    except Exception as exc:\n        print(f"Файл {filename} не читается "\n' +
+            '              f"({type(exc).__name__}), начинаем с нуля")\n        return {}\n' +
+            '    if type(scores) != dict:\n        print(f"В файле {filename} не словарь, начинаем с нуля")\n' +
+            '        return {}\n    return scores'
+    },
+    MAIN: '\n\nscores = load_scores("scores.pkl")\nprint("Рекорд Анны:", scores.get("Анна", 0))'
+  };
+  window.__fn10 = Fn;
+
+  /* --- Тренажёр 1: какая это ошибка --- */
+  (function () {
+    var box = $('#ty-types'); if (!box) return;
+    var code = $('#ty-code'), screen = $('#ty-screen'), msg = $('#ty-msg'), say = $('#ty-say');
+    var prev = $('#ty-prev'), next = $('#ty-next'), count = $('#ty-count');
+    var pos = 0, solved = Fn.SNIPPETS.map(function () { return false; });
+    var buttons = Fn.TYPES.map(function (type) {
+      var b = el('button', '', type); b.type = 'button';
+      b.addEventListener('click', function () { answer(type, b); });
+      box.appendChild(b);
+      return b;
+    });
+    function answer(type, b) {
+      var s = Fn.SNIPPETS[pos];
+      if (type === s[1]) {
+        solved[pos] = true; draw();
+      } else {
+        b.className = 'no';
+        say.textContent = 'Нет, это не ' + type + '. Подумай, что именно не так в последней строке.';
+      }
+    }
+    function draw() {
+      var s = Fn.SNIPPETS[pos];
+      code.textContent = s[0];
+      buttons.forEach(function (b) { b.className = solved[pos] && b.textContent === s[1] ? 'ok' : ''; });
+      screen.hidden = !solved[pos];
+      msg.textContent = s[1] + ': ' + s[2];
+      say.textContent = solved[pos] ? 'Верно. Такое сообщение покажет Python в последней строке traceback.' : 'Какой тип у этой ошибки?';
+      var done = solved.filter(Boolean).length;
+      count.textContent = 'Фрагмент ' + (pos + 1) + ' из ' + Fn.SNIPPETS.length + ' · угадано ' + done;
+      prev.disabled = pos === 0;
+      next.disabled = pos === Fn.SNIPPETS.length - 1;
+    }
+    prev.addEventListener('click', function () { if (pos > 0) { pos--; draw(); } });
+    next.addEventListener('click', function () { if (pos < Fn.SNIPPETS.length - 1) { pos++; draw(); } });
+    draw();
+  })();
+
+  /* --- Тренажёр 2: куда пойдёт выполнение --- */
+  (function () {
+    var root = $('#w-flow'); if (!root) return;
+    var chips = $$('#fl-progs button'), lists = $$('ol[data-prog]', root), field = $('#fl-answers');
+    var vars = $('#fl-vars'), screen = $('#fl-screen'), say = $('#fl-say'), count = $('#fl-count');
+    var prev = $('#fl-prev'), next = $('#fl-next');
+    var prog = 0, pos = 0, steps = [];
+    function answers() { return field.value.split('|').map(function (t) { return t.trim(); }); }
+    function rebuild() { steps = Fn.trace(prog, answers()); pos = 0; draw(); }
+    function draw() {
+      var s = steps[pos], b = pos > 0 ? steps[pos - 1] : null;
+      lists.forEach(function (ol, k) { ol.hidden = k !== prog; });
+      $$('li', lists[prog]).forEach(function (li, k) {
+        var on = k + 1 === s.n;
+        li.className = on ? (s.err ? 'no' : 'run') : '';
+        $('.flag', li).textContent = on ? (s.err ? 'ошибка' : (s.wait ? 'ждёт ввода' : 'сейчас')) : '';
+      });
+      vars.textContent = '';
+      var keys = Object.keys(s.v);
+      if (!keys.length) vars.appendChild(el('span', 'nm-empty', 'пока нет'));
+      keys.forEach(function (key) {
+        var c = el('div', 'lp-var' + (b && b.v[key] !== s.v[key] ? ' new' : ''));
+        c.appendChild(el('small', '', key));
+        c.appendChild(el('b', '', s.v[key]));
+        vars.appendChild(c);
+      });
+      screen.textContent = s.out;
+      say.textContent = s.say;
+      count.textContent = 'Шаг ' + pos + ' из ' + (steps.length - 1);
+      prev.disabled = pos === 0;
+      next.disabled = pos === steps.length - 1;
+    }
+    chips.forEach(function (c, k) {
+      c.addEventListener('click', function () {
+        prog = k;
+        chips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); });
+        rebuild();
+      });
+    });
+    field.addEventListener('input', rebuild);
+    next.addEventListener('click', function () { if (pos < steps.length - 1) { pos++; draw(); } });
+    prev.addEventListener('click', function () { if (pos > 0) { pos--; draw(); } });
+    $('#fl-reset').addEventListener('click', function () { pos = 0; draw(); });
+    rebuild();
+  })();
+
+  /* --- Тренажёр 3: какой except сработает --- */
+  (function () {
+    var box = $('#ex-actions'); if (!box) return;
+    var code = $('#ex-code'), list = $('#ex-list'), screen = $('#ex-screen'), say = $('#ex-say');
+    var action = 0, order = Fn.CLAUSES.slice(), on = { OSError: true, ValueError: true, Exception: true };
+    var actionButtons = Fn.ACTIONS.map(function (a, k) {
+      var b = el('button', '', a[3]); b.type = 'button';
+      b.addEventListener('click', function () { action = k; draw(); });
+      box.appendChild(b);
+      return b;
+    });
+    function draw() {
+      var a = Fn.ACTIONS[action], active = order.filter(function (c) { return on[c]; });
+      var hit = Fn.match(a[1], active);
+      actionButtons.forEach(function (b, k) { b.setAttribute('aria-pressed', String(k === action)); });
+      code.textContent = '';
+      if (!active.length) code.appendChild(document.createTextNode(a[0] + '    # без except блок try не нужен'));
+      else code.appendChild(document.createTextNode('try:\n    ' + a[0] + '\n'));
+      active.forEach(function (c, i) {
+        code.appendChild(el('span', i === hit ? 'hit' : '', 'except ' + c + ':'));
+        code.appendChild(document.createTextNode('\n    print("поймал ' + c + '")\n'));
+      });
+      list.textContent = '';
+      order.forEach(function (c, k) {
+        var li = el('li', on[c] ? (active[hit] === c ? 'hit' : '') : 'off');
+        var lab = el('label'), box2 = el('input');
+        box2.type = 'checkbox'; box2.checked = !!on[c];
+        box2.addEventListener('change', function () { on[c] = box2.checked; draw(); });
+        lab.appendChild(box2); lab.appendChild(document.createTextNode('except ' + c));
+        var up = el('button', '', '↑'); up.type = 'button'; up.disabled = k === 0;
+        up.setAttribute('aria-label', 'Поднять except ' + c);
+        up.addEventListener('click', function () { order.splice(k, 1); order.splice(k - 1, 0, c); draw(); });
+        li.appendChild(lab); li.appendChild(up);
+        list.appendChild(li);
+      });
+      var checked = hit < 0 ? active : active.slice(0, hit + 1), parts = [];
+      checked.forEach(function (c, i) { parts.push('except ' + c + (i === hit ? ' — подходит' : ' — не подходит')); });
+      if (hit >= 0) {
+        screen.textContent = 'поймал ' + active[hit];
+        say.textContent = 'Случилась ' + a[1] + '. Python проверил сверху вниз: ' + parts.join(', ') + '. Программа работает дальше.';
+      } else {
+        screen.textContent = a[1] + ': ' + a[2];
+        say.textContent = 'Случилась ' + a[1] + ', но ни один except не подошёл' + (parts.length ? ' (' + parts.join(', ') + ')' : '') + '. Программа упала.';
+      }
+      var general = active.indexOf('Exception');
+      if (general >= 0 && general < active.length - 1) say.textContent += ' Всё, что ниже except Exception, не сработает никогда: он ловит почти всё.';
+    }
+    draw();
+  })();
+
+  /* --- Тренажёр 4: испорти файл --- */
+  (function () {
+    var box = $('#br-states'); if (!box) return;
+    var chips = $$('#br-versions button'), code = $('#br-code'), screen = $('#br-screen'), say = $('#br-say');
+    var version = 'old', state = 'ok';
+    var SAY = {
+      old: {
+        ok: 'Файл в порядке — всё работает.',
+        deleted: 'Файла нет: os.path.exists вернул False, загрузка вернула пустой словарь. От удаления эта загрузка спасает.',
+        moved: 'Для программы перенесённый файл — то же, что удалённый: по этому имени его нет.',
+        text: 'Файл есть, проверка пройдена, а pickle.load не может разобрать текст. Программа упала.',
+        empty: 'Пустой файл pickle тоже не читает: EOFError. Программа упала.',
+        list: 'Загрузка прошла, но в файле список, а не словарь. Программа упала строкой ниже, на scores.get.'
+      },
+      safe: {
+        ok: 'Файл в порядке — всё работает, сообщений нет.',
+        deleted: 'Сработал except FileNotFoundError: сообщение и пустой словарь.',
+        moved: 'Перенос — тот же случай: файла с таким именем нет.',
+        text: 'Сработал except Exception: сообщение с названием ошибки и пустой словарь.',
+        empty: 'EOFError тоже попал в except Exception. Программа работает дальше.',
+        list: 'Ошибки при чтении нет, но проверка type заметила список вместо словаря.'
+      }
+    };
+    var buttons = Fn.STATES.map(function (s) {
+      var b = el('button', '', s[1]); b.type = 'button';
+      b.addEventListener('click', function () { state = s[0]; draw(); });
+      box.appendChild(b);
+      return b;
+    });
+    function draw() {
+      var r = Fn.OUTCOMES[version][state];
+      chips.forEach(function (c, k) { c.setAttribute('aria-pressed', String((k === 0) === (version === 'old'))); });
+      buttons.forEach(function (b, k) { b.setAttribute('aria-pressed', String(Fn.STATES[k][0] === state)); });
+      code.textContent = Fn.LOADERS[version] + Fn.MAIN;
+      screen.textContent = r.out.concat(r.error ? [r.error] : []).join('\n');
+      say.textContent = SAY[version][state];
+    }
+    chips.forEach(function (c, k) { c.addEventListener('click', function () { version = k === 0 ? 'old' : 'safe'; draw(); }); });
+    draw();
+  })();
+})();
+</script>
+</body>
+</html>
